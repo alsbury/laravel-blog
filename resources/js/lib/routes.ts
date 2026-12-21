@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/react';
+import { useEffect } from 'react';
 
 /**
  * The Blog's routes, by their name inside the package, mapped to their URI
@@ -59,17 +60,39 @@ export function buildUrl(
 }
 
 /**
- * Returns a function that builds a URL for one of the Blog's routes.
+ * The routes from the last Blog page, for parts of the editor that React
+ * renders outside the Inertia app, such as Milkdown's node views.
+ */
+let latestRoutes: BlogRoutes | undefined;
+
+function usePageRoutes(): BlogRoutes | undefined {
+    try {
+        return usePage<{ blogRoutes?: BlogRoutes }>().props.blogRoutes;
+    } catch {
+        return undefined;
+    }
+}
+
+/**
+ * Returns a function that builds a URL for one of the Blog's routes. It
+ * also works outside the Inertia app, using the routes of the page that
+ * rendered last.
  */
 export function useBlogRoute(): (
     name: string,
     parameters?: RouteParameters,
     query?: QueryParameters,
 ) => string {
-    const { blogRoutes } = usePage<{ blogRoutes?: BlogRoutes }>().props;
+    const pageRoutes = usePageRoutes();
+
+    useEffect(() => {
+        if (pageRoutes !== undefined) {
+            latestRoutes = pageRoutes;
+        }
+    }, [pageRoutes]);
 
     return (name, parameters, query) => {
-        const template = blogRoutes?.[name];
+        const template = (pageRoutes ?? latestRoutes)?.[name];
 
         if (template === undefined) {
             throw new Error(`The Blog has no route named [${name}].`);
