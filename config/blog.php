@@ -138,4 +138,19 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | MCP
+    |--------------------------------------------------------------------------
+    |
+    | The server label is added to every Blog tool's description, so a client
+    | connected to more than one server can tell them apart, and names the
+    | ready-made BlogServer. Null leaves descriptions as they are.
+    |
+    */
+
+    'mcp' => [
+        'server_label' => null,
+    ],
+
 ];

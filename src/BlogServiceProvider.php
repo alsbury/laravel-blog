@@ -7,13 +7,17 @@ use Alsbury\Blog\Console\PrunePostImagesCommand;
 use Alsbury\Blog\Contracts\BlogAuthorizer;
 use Alsbury\Blog\Contracts\BlogMediaStore;
 use Alsbury\Blog\Contracts\BlogVisibility;
+use Alsbury\Blog\Contracts\ToolCallRecorder;
+use Alsbury\Blog\Mcp\BlogMcpSection;
+use Alsbury\Blog\Mcp\NullToolCallRecorder;
 use Alsbury\Blog\Media\S3BlogMediaStore;
 use Alsbury\Blog\Visibility\ConfigBlogVisibility;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Mcp\Server;
 
 /**
- * Registers the Blog's default contract implementations and its console
- * commands. A host replaces any default by binding its own in a service
+ * Registers the Blog's default contract implementations, its MCP section
+ * (when laravel/mcp is installed) and its console commands. A host replaces any default by binding its own in a service
  * provider of its own.
  */
 class BlogServiceProvider extends ServiceProvider
@@ -25,11 +29,16 @@ class BlogServiceProvider extends ServiceProvider
         BlogAuthorizer::class => PermissionNameAuthorizer::class,
         BlogMediaStore::class => S3BlogMediaStore::class,
         BlogVisibility::class => ConfigBlogVisibility::class,
+        ToolCallRecorder::class => NullToolCallRecorder::class,
     ];
 
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/blog.php', 'blog');
+
+        if (class_exists(Server::class)) {
+            $this->app->tag([BlogMcpSection::class], 'mcp.sections');
+        }
     }
 
     public function boot(): void

@@ -4,7 +4,7 @@ A Markdown Blog for Laravel and Inertia React sites, with a dashboard editor and
 
 It powers the blog on [alsbury.net](https://alsbury.net), the site of Alsbury, a software consulting firm, and is being extracted from that site so other sites can share it.
 
-> **Status: early.** The Blog's domain (Posts, Tags, images, Revisions, Author Profiles and the Markdown pipeline), its routes and controllers live in this package. The MCP tools and the React pages move in over the next releases; until then the host provides the Inertia pages the controllers render. Until 1.0, minor versions may break things.
+> **Status: early.** The Blog's domain (Posts, Tags, images, Revisions, Author Profiles and the Markdown pipeline), its routes, controllers and MCP tools live in this package. The React pages move in next; until then the host provides the Inertia pages the controllers render. Until 1.0, minor versions may break things.
 
 ## Requirements
 
@@ -82,6 +82,31 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
 
 `blog.author_url` sets the Author's link in Post structured data, for example `/about`.
 
+### MCP tools
+
+With [`laravel/mcp`](https://github.com/laravel/mcp) installed, the package tags a `BlogMcpSection` as `mcp.sections`. It holds the Blog's 19 tools, the `post-template` resource and the Blog's part of the server instructions. An MCP server of your own can build itself from every tagged section:
+
+```php
+protected function boot(): void
+{
+    $sections = iterator_to_array(app()->tagged('mcp.sections'), false);
+
+    $this->instructions = implode("\n\n", array_map(fn ($section) => $section->instructions(), $sections));
+    $this->tools = array_merge(...array_map(fn ($section) => $section->tools(), $sections));
+    $this->resources = array_merge(...array_map(fn ($section) => $section->resources(), $sections));
+}
+```
+
+A site without an MCP server can mount the ready-made one, behind its own auth:
+
+```php
+Mcp::web('/mcp', \Alsbury\Blog\Mcp\BlogServer::class)->middleware('auth:api');
+```
+
+Set `blog.mcp.server_label` to name the server and add " Server: {label}." to every tool description, so an Agent connected to several sites can tell them apart.
+
+Every write tool reports what it did, or why it was refused, to a `ToolCallRecorder`. The default records nothing; bind your own to keep an activity log.
+
 ### Replacing a default
 
 Bind your own implementation in one of your service providers:
@@ -95,7 +120,7 @@ $this->app->singleton(BlogVisibility::class, MySiteBlogVisibility::class);
 1. Contracts (0.1)
 2. Models, actions, policies and the Markdown pipeline (0.2)
 3. Public and dashboard routes, mounted where your site wants them (0.3)
-4. MCP tools, as a section your MCP server includes
+4. MCP tools, as a section your MCP server includes (0.4)
 5. React pages and editor, with layout slots and per-file overrides
 6. A Testbench suite that runs without a host site
 
