@@ -4,7 +4,7 @@ Guidance for AI coding agents working on `alsbury/laravel-blog`.
 
 ## What this is
 
-A Laravel package (`Alsbury\Blog`) providing a Markdown Blog, a dashboard editor and MCP tools for Laravel 13 + Inertia React sites. It is being extracted from [alsbury.net](https://alsbury.net). Version 0.1 contains only the host contracts; the rest moves in over later releases.
+A Laravel package (`Alsbury\Blog`) providing a Markdown Blog, a dashboard editor and MCP tools for Laravel 13 + Inertia React sites. It is being extracted from [alsbury.net](https://alsbury.net). The domain (models, actions, policies, Markdown) lives here; routes, MCP tools and the React editor move in over later releases.
 
 ## Where the code lives
 
@@ -16,10 +16,18 @@ A Laravel package (`Alsbury\Blog`) providing a Markdown Blog, a dashboard editor
 
 ```
 config/blog.php           Package config, merged under the `blog` key
+database/factories/       Model factories (Alsbury\Blog\Database\Factories)
+src/Blog.php              Entry points for hosts, such as Blog::userModel()
 src/BlogServiceProvider.php
-src/Contracts/            What a host implements: BlogAuthor, BlogAuthorizer, BlogVisibility
-src/Enums/                BlogAbility and other Blog enums
+src/Actions/              SavePost, SaveTag, image processing, Revision restore
 src/Authorization/        Default BlogAuthorizer
+src/Console/              blog:prune-images
+src/Contracts/            What a host implements or may replace: BlogAuthor, BlogAuthorizer, BlogVisibility, BlogMediaStore
+src/Enums/                BlogAbility, PostStatus and other Blog enums
+src/Media/                Default BlogMediaStore for S3-compatible disks
+src/Models/               Post, Tag, PostImage, PostRevision, PostSlugRedirect, Author
+src/Policies/             PostPolicy and TagPolicy, attached to the models with #[UsePolicy]
+src/Support/              Markdown rendering, video and gallery blocks, Post Documents, Preview Links, dates, slugs
 src/Visibility/           Default BlogVisibility
 ```
 

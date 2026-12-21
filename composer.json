@@ -24,11 +24,21 @@
     },
     "require": {
         "php": "^8.3",
-        "laravel/framework": "^13.0"
+        "laravel/framework": "^13.0",
+        "intervention/image": "^4.2",
+        "league/commonmark": "^2.7",
+        "sebastian/diff": "^7.0",
+        "symfony/yaml": "^8.0"
+    },
+    "suggest": {
+        "aws/aws-sdk-php": "Needed by S3BlogMediaStore, the default media store for S3-compatible disks such as Cloudflare R2.",
+        "laravel/passport": "Links Revisions saved by AI agents to their Agent Connection.",
+        "laravel/mcp": "Exposes the Blog to AI agents as MCP tools."
     },
     "autoload": {
         "psr-4": {
-            "Alsbury\\Blog\\": "src/"
+            "Alsbury\\Blog\\": "src/",
+            "Alsbury\\Blog\\Database\\Factories\\": "database/factories/"
         }
     },
     "extra": {
