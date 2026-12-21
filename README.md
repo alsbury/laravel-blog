@@ -2,9 +2,9 @@
 
 A Markdown Blog for Laravel and Inertia React sites, with a dashboard editor and MCP tools for AI agents.
 
-It was built for [alsbury.net](https://alsbury.net), the site of Alsbury, LLC, and is being extracted from that site so other sites can share it.
+It powers the blog on [alsbury.net](https://alsbury.net), the site of Alsbury, a software consulting firm, and is being extracted from that site so other sites can share it.
 
-> **Status: early.** Version 0.1 contains only the contracts a host site implements. The Blog itself (Posts, Tags, images, Revisions, the editor and the MCP tools) moves into this package over the next releases. Until 1.0, minor versions may break things.
+> **Status: early.** The Blog's domain (Posts, Tags, images, Revisions, Author Profiles and the Markdown pipeline) lives in this package. Routes, the MCP tools and the React editor move in over the next releases. Until 1.0, minor versions may break things.
 
 ## Requirements
 
@@ -77,7 +77,7 @@ $this->app->singleton(BlogVisibility::class, MySiteBlogVisibility::class);
 ## Roadmap
 
 1. Contracts (0.1)
-2. Models, actions, policies and the Markdown pipeline
+2. Models, actions, policies and the Markdown pipeline (0.2)
 3. Public and dashboard routes, mounted where your site wants them
 4. MCP tools, as a section your MCP server includes
 5. React pages and editor, with layout slots and per-file overrides
@@ -90,6 +90,12 @@ This package is developed inside the alsbury.net codebase and mirrored here, so 
 ## Security
 
 Please report security problems privately through [GitHub's security advisories](https://github.com/alsbury/laravel-blog/security/advisories/new) instead of opening an issue.
+
+## About Alsbury
+
+This package is built and maintained by [Alsbury, a software consulting firm](https://alsbury.net) that builds practical software for established businesses. Alsbury helps companies modernize aging systems, remove manual work, and put Laravel, AI agents and other technology to work, so their teams can get on with the job.
+
+If your team needs a custom Laravel application, an MCP integration like the one in this package, or help modernizing a legacy system, [schedule a consultation at alsbury.net](https://alsbury.net/schedule).
 
 ## License
 
