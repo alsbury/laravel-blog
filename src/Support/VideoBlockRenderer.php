@@ -4,46 +4,33 @@ namespace Alsbury\Blog\Support;
 
 use InvalidArgumentException;
 use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
-use League\CommonMark\Extension\CommonMark\Renderer\Block\FencedCodeRenderer;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
 use League\CommonMark\Util\HtmlElement;
 use League\CommonMark\Util\Xml;
 
 /**
- * Renders a Video Block (a fenced code block whose language is `video`) as a
- * responsive player. Any other fenced code block, or a Video Block whose
- * settings are invalid, falls back to CommonMark's code block renderer.
+ * Renders a Video Block (a fenced code block whose language is `embed:video`)
+ * as a responsive player. Invalid settings show as a standard code block.
  */
-final class VideoBlockRenderer implements NodeRendererInterface
+final class VideoBlockRenderer implements EmbedBlockHandler
 {
-    private readonly FencedCodeRenderer $fallback;
-
-    public function __construct()
+    public function type(): string
     {
-        $this->fallback = new FencedCodeRenderer;
+        return 'video';
     }
 
     public static function isVideoBlock(Node $node): bool
     {
-        return $node instanceof FencedCode && ($node->getInfoWords()[0] ?? '') === VideoEmbed::LANGUAGE;
+        return FencedBlockDispatcher::isEmbed($node, 'video');
     }
 
-    public function render(Node $node, ChildNodeRendererInterface $childRenderer): \Stringable
+    public function render(FencedCode $node, ChildNodeRendererInterface $childRenderer): ?\Stringable
     {
-        if (! $node instanceof FencedCode) {
-            throw new InvalidArgumentException('Expected a fenced code node, got '.$node::class.'.');
-        }
-
-        if (! self::isVideoBlock($node)) {
-            return $this->fallback->render($node, $childRenderer);
-        }
-
         try {
             $video = VideoEmbed::fromBlock($node->getLiteral());
         } catch (InvalidArgumentException) {
-            return $this->fallback->render($node, $childRenderer);
+            return null;
         }
 
         $player = new HtmlElement('div', ['class' => 'video-embed-frame'], new HtmlElement('iframe', [

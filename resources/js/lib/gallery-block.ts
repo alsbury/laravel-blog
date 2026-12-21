@@ -6,7 +6,7 @@ import { parse, stringify } from 'yaml';
  * public Post renders it. The server stays the judge: saving a Post
  * re-checks every Gallery Block and that each image is an upload.
  */
-export const GALLERY_BLOCK_LANGUAGE = 'gallery';
+export const GALLERY_BLOCK_LANGUAGE = 'embed:gallery';
 
 export const GALLERY_SETTING_KEYS = [
     'layout',

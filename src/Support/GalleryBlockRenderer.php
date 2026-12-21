@@ -6,17 +6,15 @@ use InvalidArgumentException;
 use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Renderer\ChildNodeRendererInterface;
-use League\CommonMark\Renderer\NodeRendererInterface;
 use League\CommonMark\Util\HtmlElement;
 use League\CommonMark\Util\Xml;
 
 /**
- * Renders a Gallery Block (a fenced code block whose language is `gallery`)
- * as a figure of responsive images in its layout. Any other fenced code
- * block, or a Gallery Block whose settings are invalid, is left to the next
- * fenced code renderer, so it shows as code.
+ * Renders a Gallery Block (a fenced code block whose language is
+ * `embed:gallery`) as a figure of responsive images in its layout. Invalid
+ * settings show as a standard code block.
  */
-final readonly class GalleryBlockRenderer implements NodeRendererInterface
+final readonly class GalleryBlockRenderer implements EmbedBlockHandler
 {
     /**
      * The width of the Post's reading column, in rem.
@@ -25,17 +23,18 @@ final readonly class GalleryBlockRenderer implements NodeRendererInterface
 
     public function __construct(private ResponsiveImageRenderer $images) {}
 
-    public static function isGalleryBlock(Node $node): bool
+    public function type(): string
     {
-        return $node instanceof FencedCode && ($node->getInfoWords()[0] ?? '') === GalleryBlock::LANGUAGE;
+        return 'gallery';
     }
 
-    public function render(Node $node, ChildNodeRendererInterface $childRenderer): ?\Stringable
+    public static function isGalleryBlock(Node $node): bool
     {
-        if (! $node instanceof FencedCode || ! self::isGalleryBlock($node)) {
-            return null;
-        }
+        return FencedBlockDispatcher::isEmbed($node, 'gallery');
+    }
 
+    public function render(FencedCode $node, ChildNodeRendererInterface $childRenderer): ?\Stringable
+    {
         try {
             $gallery = GalleryBlock::fromBlock($node->getLiteral());
         } catch (InvalidArgumentException) {

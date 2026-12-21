@@ -1,12 +1,14 @@
-import { FileCode, ImagePlus, Images, Type, Video } from 'lucide-react';
+import { CodeXml, FileCode, ImagePlus, Images, Type, Video } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { ClipboardEvent, DragEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { GalleryBlockDialog } from '@alsbury/blog/components/blog-editor/gallery-block-dialog';
+import { HtmlEmbedDialog } from '@alsbury/blog/components/blog-editor/html-embed-dialog';
 import { ImageUploadDialog } from '@alsbury/blog/components/blog-editor/image-upload-dialog';
 import { RichBodyEditor } from '@alsbury/blog/components/blog-editor/milkdown/rich-body-editor';
 import type { RichBodyEditorHandle } from '@alsbury/blog/components/blog-editor/milkdown/rich-body-editor';
 import { VideoBlockDialog } from '@alsbury/blog/components/blog-editor/video-block-dialog';
+import { imageSettingsToYaml } from '@alsbury/blog/lib/image-block';
 
 type Mode = 'rich' | 'markdown';
 
@@ -29,9 +31,9 @@ function insertBlockAt(value: string, position: number, block: string) {
 
 /**
  * The body editor. The rich editor (Milkdown) shows the Post much as it will
- * read, with Video Blocks as players and Gallery Blocks as their photos; the Markdown view edits the stored
+ * read, with Image, Video, Gallery and HTML Embed Blocks; the Markdown view edits the stored
  * source directly. Pasting, dropping, or picking an image opens the upload
- * dialog, which inserts ![alt](url) at the cursor.
+ * dialog, which inserts an embed:image block at the cursor.
  */
 export function MarkdownBodyEditor({
     value,
@@ -48,6 +50,7 @@ export function MarkdownBodyEditor({
     } | null>(null);
     const [videoDialogOpen, setVideoDialogOpen] = useState(false);
     const [galleryDialogOpen, setGalleryDialogOpen] = useState(false);
+    const [htmlEmbedDialogOpen, setHtmlEmbedDialogOpen] = useState(false);
 
     function insertBlock(markdown: string) {
         if (mode === 'rich' && rich.current) {
@@ -72,7 +75,7 @@ export function MarkdownBodyEditor({
             return;
         }
 
-        insertBlock(`\`\`\`video\n${settings}\n\`\`\``);
+        insertBlock(`\`\`\`embed:video\n${settings}\n\`\`\``);
     }
 
     function insertGallery(settings: string) {
@@ -82,7 +85,29 @@ export function MarkdownBodyEditor({
             return;
         }
 
-        insertBlock(`\`\`\`gallery\n${settings}\n\`\`\``);
+        insertBlock(`\`\`\`embed:gallery\n${settings}\n\`\`\``);
+    }
+
+    function insertImage(url: string, alt: string) {
+        const settings = imageSettingsToYaml({ url, alt, caption: '' });
+
+        if (mode === 'rich' && rich.current) {
+            rich.current.insertImageBlock(settings);
+
+            return;
+        }
+
+        insertBlock(`\`\`\`embed:image\n${settings}\n\`\`\``);
+    }
+
+    function insertHtmlEmbed(html: string) {
+        if (mode === 'rich' && rich.current) {
+            rich.current.insertHtmlEmbed(html);
+
+            return;
+        }
+
+        insertBlock(`\`\`\`embed:html\n${html}\n\`\`\``);
     }
 
     function handlePaste(event: ClipboardEvent<HTMLTextAreaElement>) {
@@ -108,26 +133,42 @@ export function MarkdownBodyEditor({
             <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                size="icon"
+                aria-label="Image"
+                title="Image"
                 onClick={() => setImageDialog({ file: null })}
             >
-                <ImagePlus /> Image
+                <ImagePlus />
             </Button>
             <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                size="icon"
+                aria-label="Video"
+                title="Video"
                 onClick={() => setVideoDialogOpen(true)}
             >
-                <Video /> Video
+                <Video />
             </Button>
             <Button
                 type="button"
                 variant="outline"
-                size="sm"
+                size="icon"
+                aria-label="Gallery"
+                title="Gallery"
                 onClick={() => setGalleryDialogOpen(true)}
             >
-                <Images /> Gallery
+                <Images />
+            </Button>
+            <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                aria-label="HTML embed"
+                title="HTML embed"
+                onClick={() => setHtmlEmbedDialogOpen(true)}
+            >
+                <CodeXml />
             </Button>
             <Button
                 type="button"
@@ -184,9 +225,7 @@ export function MarkdownBodyEditor({
                     hint="JPEG, PNG, or WebP, up to 20 MB and 25 megapixels."
                     onClose={() => setImageDialog(null)}
                     onUploaded={(image, alt) =>
-                        insertBlock(
-                            `![${alt.replace(/[[\]]/g, '')}](${image.url})`,
-                        )
+                        insertImage(image.url, alt.replace(/[[\]]/g, ''))
                     }
                 />
             )}
@@ -202,6 +241,13 @@ export function MarkdownBodyEditor({
                     title="Insert gallery"
                     onClose={() => setGalleryDialogOpen(false)}
                     onSave={insertGallery}
+                />
+            )}
+            {htmlEmbedDialogOpen && (
+                <HtmlEmbedDialog
+                    title="Insert embed"
+                    onClose={() => setHtmlEmbedDialogOpen(false)}
+                    onSave={insertHtmlEmbed}
                 />
             )}
         </div>

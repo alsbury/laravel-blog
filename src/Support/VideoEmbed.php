@@ -8,9 +8,9 @@ use Symfony\Component\Yaml\Yaml;
 
 /**
  * A YouTube or Vimeo video placed in a Post body with a Video Block: a fenced
- * code block whose language is `video`, holding YAML settings.
+ * code block whose language is `embed:video`, holding YAML settings.
  *
- * ```video
+ * ```embed:video
  * url: https://www.youtube.com/watch?v=dQw4w9WgXcQ
  * title: A walkthrough of the new dispatch board
  * caption: Optional text shown under the player.
@@ -22,7 +22,7 @@ use Symfony\Component\Yaml\Yaml;
  */
 final readonly class VideoEmbed
 {
-    public const string LANGUAGE = 'video';
+    public const string LANGUAGE = 'embed:video';
 
     /** @var list<string> */
     public const array KEYS = ['url', 'title', 'caption', 'start'];

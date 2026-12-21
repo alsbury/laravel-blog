@@ -139,6 +139,14 @@ class SavePost
                     foreach ($this->renderer->galleryBlockProblems((string) $value) as $problem) {
                         $fail($problem);
                     }
+
+                    foreach ($this->renderer->imageBlockProblems((string) $value) as $problem) {
+                        $fail($problem);
+                    }
+
+                    foreach ($this->renderer->htmlEmbedProblems((string) $value) as $problem) {
+                        $fail($problem);
+                    }
                 },
             ],
             'meta_description' => ['nullable', 'string', 'max:300'],

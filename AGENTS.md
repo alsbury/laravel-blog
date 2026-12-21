@@ -31,7 +31,7 @@ src/Http/                 Controllers, form requests, API resources and EnsureBl
 src/Media/                Default BlogMediaStore for S3-compatible disks
 src/Models/               Post, Tag, PostImage, PostRevision, PostSlugRedirect, Author
 src/Policies/             PostPolicy and TagPolicy, attached to the models with #[UsePolicy]
-src/Support/              Markdown rendering, SEO, video and gallery blocks, Post Documents, Preview Links, dates, slugs
+src/Support/              Markdown rendering, SEO, prefixed embed blocks, Post Documents, Preview Links, dates, slugs
 src/Visibility/           Default BlogVisibility
 tests/                    Pest suite on Orchestra Testbench
 workbench/                The bare host the suite runs in: a User that implements BlogAuthor
