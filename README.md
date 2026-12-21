@@ -8,7 +8,7 @@ It powers the blog on [alsbury.net](https://alsbury.net), the site of Alsbury, a
 
 ## Requirements
 
-- PHP 8.3+
+- PHP 8.4+
 - Laravel 13
 - Inertia React, for the public pages and editor (in later releases)
 
@@ -23,6 +23,15 @@ The service provider is discovered automatically. To change the defaults, publis
 ```bash
 php artisan vendor:publish --tag=blog-config
 ```
+
+Publish the migrations and run them:
+
+```bash
+php artisan vendor:publish --tag=blog-migrations
+php artisan migrate
+```
+
+Migrations keep the file names they ship with. Publishing skips any file your site already has, so after an upgrade the same two commands copy only the migrations that are new in that release. They reference your `users` table.
 
 ## How it fits into a site
 
@@ -222,7 +231,16 @@ $this->app->singleton(BlogVisibility::class, MySiteBlogVisibility::class);
 3. Public and dashboard routes, mounted where your site wants them (0.3)
 4. MCP tools, as a section your MCP server includes (0.4)
 5. React pages and editor, with layout slots (0.5); per-file overrides, Blog CSS and the Author profile form (0.6)
-6. A Testbench suite that runs without a host site
+6. A Testbench suite that runs without a host site, and migrations that publish without duplicating (0.7)
+
+## Testing
+
+The package has its own Pest suite. It boots a bare Laravel app through Orchestra Testbench, with a minimal workbench User that implements `BlogAuthor`, so it runs without any host site:
+
+```bash
+composer install
+composer test
+```
 
 ## Contributing
 

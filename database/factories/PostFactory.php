@@ -28,7 +28,7 @@ class PostFactory extends Factory
         $title = rtrim(fake()->unique()->sentence(5), '.');
 
         return [
-            'user_id' => Factory::factoryForModel(Blog::userModel()),
+            'user_id' => Blog::userFactory(),
             'title' => $title,
             'slug' => Str::slug($title).'-'.Str::lower(Str::random(5)),
             'excerpt' => fake()->sentence(16),

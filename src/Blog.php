@@ -6,6 +6,7 @@ use Alsbury\Blog\Contracts\BlogAuthor;
 use Alsbury\Blog\Http\Controllers\Settings\AuthorProfileController;
 use Alsbury\Blog\Http\Middleware\EnsureBlogIsVisible;
 use Alsbury\Blog\Http\Middleware\ShareBlogRoutes;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,25 @@ final class Blog
         }
 
         return $model;
+    }
+
+    /**
+     * A factory for the host's user model, used by the Blog's own factories.
+     * Uses the model's factory() when it has one, so #[UseFactory] and
+     * newFactory() are honoured, and Laravel's naming convention otherwise.
+     *
+     * @return Factory<Model&BlogAuthor>
+     */
+    public static function userFactory(): Factory
+    {
+        $model = self::userModel();
+
+        if (method_exists($model, 'factory')) {
+            /** @var Factory<Model&BlogAuthor> */
+            return $model::factory();
+        }
+
+        return Factory::factoryForModel($model);
     }
 
     /**

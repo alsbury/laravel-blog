@@ -58,11 +58,32 @@ class BlogServiceProvider extends ServiceProvider
         ];
     }
 
+    /**
+     * Map each package migration to the same file name in the host's migrations folder.
+     *
+     * Names are kept as shipped, not re-timestamped, so a site that already has a Blog
+     * migration skips it on publish instead of getting a duplicate.
+     *
+     * @return array<string, string>
+     */
+    public static function migrationPublishPaths(): array
+    {
+        $paths = [];
+
+        foreach (glob(dirname(__DIR__).'/database/migrations/*.php') ?: [] as $migration) {
+            $paths[$migration] = database_path('migrations/'.basename($migration));
+        }
+
+        return $paths;
+    }
+
     public function boot(): void
     {
         $this->publishes([
             __DIR__.'/../config/blog.php' => config_path('blog.php'),
         ], 'blog-config');
+
+        $this->publishes(self::migrationPublishPaths(), 'blog-migrations');
 
         $this->callAfterResolving('inertia.view-finder', function (FileViewFinder $finder): void {
             $finder->addNamespace('blog', self::pagePaths());

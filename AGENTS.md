@@ -17,6 +17,7 @@ A Laravel package (`Alsbury\Blog`) providing a Markdown Blog, a dashboard editor
 ```
 config/blog.php           Package config, merged under the `blog` key
 database/factories/       Model factories (Alsbury\Blog\Database\Factories)
+database/migrations/      Blog migrations, published to a site under these exact names
 routes/public.php         Public Blog routes, loaded by Blog::publicRoutes()
 routes/dashboard.php      Dashboard routes, loaded by Blog::dashboardRoutes()
 src/Blog.php              Entry points for hosts, such as Blog::userModel()
@@ -32,6 +33,8 @@ src/Models/               Post, Tag, PostImage, PostRevision, PostSlugRedirect, 
 src/Policies/             PostPolicy and TagPolicy, attached to the models with #[UsePolicy]
 src/Support/              Markdown rendering, SEO, video and gallery blocks, Post Documents, Preview Links, dates, slugs
 src/Visibility/           Default BlogVisibility
+tests/                    Pest suite on Orchestra Testbench
+workbench/                The bare host the suite runs in: a User that implements BlogAuthor
 ```
 
 ## Rules
@@ -41,7 +44,8 @@ src/Visibility/           Default BlogVisibility
 - **Public API is semver.** Contracts, config keys, route names, migrations and MCP tool names and inputs are public. Changing or removing one is a breaking change.
 - Follow Laravel conventions: constructor property promotion, explicit return and parameter types, PHPDoc over inline comments, curly braces on every control structure.
 - Format with Pint. The code must pass Larastan at level 7.
-- Every change needs a Pest test. Until this package has its own Testbench suite, tests live in the host site.
+- Every change needs a Pest test. Put it in the package's own suite under `tests/Feature` (run `composer test` here) when it needs no host, and in the host site when it covers how the site wires the Blog in.
+- Never rename or re-timestamp a shipped migration. Sites skip a published migration by its file name, so a rename would duplicate it. Change the schema with a new migration.
 
 ## Commit messages
 

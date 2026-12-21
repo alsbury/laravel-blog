@@ -23,13 +23,19 @@
         "source": "https://github.com/alsbury/laravel-blog"
     },
     "require": {
-        "php": "^8.3",
+        "php": "^8.4",
         "laravel/framework": "^13.0",
         "inertiajs/inertia-laravel": "^3.0",
         "intervention/image": "^4.2",
         "league/commonmark": "^2.7",
         "sebastian/diff": "^7.0",
         "symfony/yaml": "^8.0"
+    },
+    "require-dev": {
+        "laravel/mcp": "^1.1",
+        "orchestra/testbench": "^11.0",
+        "pestphp/pest": "^4.7",
+        "pestphp/pest-plugin-laravel": "^4.1"
     },
     "suggest": {
         "aws/aws-sdk-php": "Needed by S3BlogMediaStore, the default media store for S3-compatible disks such as Cloudflare R2.",
@@ -42,6 +48,13 @@
             "Alsbury\\Blog\\Database\\Factories\\": "database/factories/"
         }
     },
+    "autoload-dev": {
+        "psr-4": {
+            "Alsbury\\Blog\\Tests\\": "tests/",
+            "Workbench\\App\\": "workbench/app/",
+            "Workbench\\Database\\Factories\\": "workbench/database/factories/"
+        }
+    },
     "extra": {
         "laravel": {
             "providers": [
@@ -50,5 +63,14 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "scripts": {
+        "test": "pest"
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        },
+        "sort-packages": true
+    }
 }

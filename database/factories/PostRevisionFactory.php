@@ -27,7 +27,7 @@ class PostRevisionFactory extends Factory
 
         return [
             'post_id' => Post::factory(),
-            'user_id' => Factory::factoryForModel(Blog::userModel()),
+            'user_id' => Blog::userFactory(),
             'agent_connection_id' => null,
             'source' => RevisionSource::Edited,
             'restored_from_revision_id' => null,

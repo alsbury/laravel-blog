@@ -22,7 +22,7 @@ class AuthorFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => Factory::factoryForModel(Blog::userModel()),
+            'user_id' => Blog::userFactory(),
             'display_name' => fake()->name(),
             'job_title' => fake()->jobTitle(),
             'bio' => fake()->sentence(20),
