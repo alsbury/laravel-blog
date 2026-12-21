@@ -4,8 +4,11 @@ namespace Alsbury\Blog;
 
 use Alsbury\Blog\Contracts\BlogAuthor;
 use Alsbury\Blog\Http\Middleware\EnsureBlogIsVisible;
+use Alsbury\Blog\Http\Middleware\ShareBlogRoutes;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 /**
@@ -38,7 +41,7 @@ final class Blog
     public static function publicRoutes(string $prefix = 'blog'): void
     {
         Route::prefix($prefix)
-            ->middleware(EnsureBlogIsVisible::class)
+            ->middleware([EnsureBlogIsVisible::class, ShareBlogRoutes::class])
             ->group(__DIR__.'/../routes/public.php');
     }
 
@@ -50,7 +53,7 @@ final class Blog
      */
     public static function dashboardRoutes(): void
     {
-        Route::group([], __DIR__.'/../routes/dashboard.php');
+        Route::middleware(ShareBlogRoutes::class)->group(__DIR__.'/../routes/dashboard.php');
     }
 
     /**
@@ -60,6 +63,65 @@ final class Blog
     public static function dashboardRoute(string $name): string
     {
         return config('blog.routes.dashboard_name_prefix', '').$name;
+    }
+
+    /**
+     * The Blog's routes for its React pages: each name inside the package,
+     * such as "posts.edit", mapped to its URI on this site. The site's
+     * dashboard home is added as "dashboard.home" when
+     * `blog.routes.dashboard_home` names it.
+     *
+     * @return array<string, string>
+     */
+    public static function frontendRoutes(): array
+    {
+        $prefix = (string) config('blog.routes.dashboard_name_prefix', '');
+        $routes = [];
+
+        foreach (Route::getRoutes()->getRoutesByName() as $name => $route) {
+            $controller = $route->getControllerClass();
+
+            if ($controller === null || ! str_starts_with($controller, 'Alsbury\\Blog\\Http\\Controllers\\')) {
+                continue;
+            }
+
+            $routes[$prefix !== '' && str_starts_with($controller, 'Alsbury\\Blog\\Http\\Controllers\\Dashboard\\') ? Str::after($name, $prefix) : $name] = $route->uri();
+        }
+
+        $home = config('blog.routes.dashboard_home');
+
+        if (is_string($home) && ($homeRoute = Route::getRoutes()->getByName($home)) instanceof RoutingRoute) {
+            $routes['dashboard.home'] = $homeRoute->uri();
+        }
+
+        ksort($routes);
+
+        return $routes;
+    }
+
+    /**
+     * The Vite entry for an Inertia page, relative to the site's root, for
+     * the site's root view to preload: a `blog::` page from the site's
+     * published copy or the package, and any other page from
+     * resources/js/pages.
+     */
+    public static function pageEntry(string $component): string
+    {
+        if (! str_starts_with($component, 'blog::')) {
+            return "resources/js/pages/{$component}.tsx";
+        }
+
+        $page = Str::after($component, 'blog::').'.tsx';
+
+        foreach (BlogServiceProvider::pagePaths() as $path) {
+            $file = realpath($path.'/'.$page);
+
+            if ($file !== false) {
+                return ltrim(Str::after($file, (string) realpath(base_path())), '/');
+            }
+        }
+
+        throw new InvalidArgumentException("The Blog has no page [{$component}].");
     }
 
     /**

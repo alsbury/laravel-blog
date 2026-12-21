@@ -78,7 +78,7 @@ class BlogController
 
         $isPreview = $post->status !== PostStatus::Published;
 
-        $response = Inertia::render('site/blog/show', [
+        $response = Inertia::render('blog::site/show', [
             'post' => (new PostResource($post))->resolve(),
             'isPreview' => $isPreview,
             'related' => $isBlogVisible ? PostExcerptResource::collection($this->relatedTo($post))->resolve() : [],
@@ -123,7 +123,7 @@ class BlogController
             ->setRelation('socialImage', $snapshot['social_image_id'] === null ? null : PostImage::query()->find($snapshot['social_image_id']));
         $isScheduledOrPublished = $post->status !== PostStatus::Draft;
 
-        $response = Inertia::render('site/blog/show', [
+        $response = Inertia::render('blog::site/show', [
             'post' => (new PostResource($shown))->resolve(),
             'isPreview' => true,
             'related' => [],
@@ -169,7 +169,7 @@ class BlogController
             ->orderBy('name')
             ->get();
 
-        return Inertia::render('site/blog/index', [
+        return Inertia::render('blog::site/index', [
             'posts' => PostExcerptResource::collection(
                 $posts->newestPublishedFirst()->with(['author.authorProfile', 'tags'])->paginate((int) config('blog.per_page'))->withQueryString()
             ),

@@ -41,7 +41,7 @@ class PostController
             ->paginate(25)
             ->withQueryString();
 
-        return Inertia::render('dashboard/posts/index', [
+        return Inertia::render('blog::dashboard/posts/index', [
             'posts' => DashboardPostResource::collection($posts),
             'filters' => [
                 'status' => $filter?->value,
@@ -55,7 +55,7 @@ class PostController
     {
         Gate::authorize('create', Post::class);
 
-        return Inertia::render('dashboard/posts/edit', [
+        return Inertia::render('blog::dashboard/posts/edit', [
             'post' => null,
             'imported' => $this->importedDocument(),
             'publicUrl' => null,
@@ -79,7 +79,7 @@ class PostController
     {
         Gate::authorize('update', $post);
 
-        return Inertia::render('dashboard/posts/edit', [
+        return Inertia::render('blog::dashboard/posts/edit', [
             'post' => (new EditablePostResource($post))->resolve(),
             'imported' => $this->importedDocument(),
             'publicUrl' => route('blog.show', $post->slug),

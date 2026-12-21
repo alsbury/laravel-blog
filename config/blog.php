@@ -51,12 +51,15 @@ return [
     |--------------------------------------------------------------------------
     |
     | The name prefix of the host group that calls Blog::dashboardRoutes(),
-    | for example "admin." when the dashboard routes are named admin.posts.*.
+    | for example "admin." when the dashboard routes are named admin.posts.*,
+    | and the name of the site's dashboard home, the first breadcrumb on the
+    | Blog's dashboard pages. Null leaves it out.
     |
     */
 
     'routes' => [
         'dashboard_name_prefix' => '',
+        'dashboard_home' => null,
     ],
 
     /*

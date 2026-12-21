@@ -13,6 +13,7 @@ use Alsbury\Blog\Mcp\NullToolCallRecorder;
 use Alsbury\Blog\Media\S3BlogMediaStore;
 use Alsbury\Blog\Visibility\ConfigBlogVisibility;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\View\FileViewFinder;
 use Laravel\Mcp\Server;
 
 /**
@@ -41,11 +42,29 @@ class BlogServiceProvider extends ServiceProvider
         }
     }
 
+    /**
+     * Where `blog::` pages are found: a page the site published to
+     * resources/js/vendor/blog/pages first, then the package's own.
+     *
+     * @return list<string>
+     */
+    public static function pagePaths(): array
+    {
+        return [
+            resource_path('js/vendor/blog/pages'),
+            dirname(__DIR__).'/resources/js/pages',
+        ];
+    }
+
     public function boot(): void
     {
         $this->publishes([
             __DIR__.'/../config/blog.php' => config_path('blog.php'),
         ], 'blog-config');
+
+        $this->callAfterResolving('inertia.view-finder', function (FileViewFinder $finder): void {
+            $finder->addNamespace('blog', self::pagePaths());
+        });
 
         if ($this->app->runningInConsole()) {
             $this->commands([

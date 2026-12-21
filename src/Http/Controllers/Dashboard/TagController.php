@@ -28,7 +28,7 @@ class TagController
             ->orderBy('name')
             ->get();
 
-        return Inertia::render('dashboard/tags/index', [
+        return Inertia::render('blog::dashboard/tags/index', [
             'tags' => DashboardTagResource::collection($tags)->resolve(),
             'deleted' => $deleted,
         ]);

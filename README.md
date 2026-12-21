@@ -4,7 +4,7 @@ A Markdown Blog for Laravel and Inertia React sites, with a dashboard editor and
 
 It powers the blog on [alsbury.net](https://alsbury.net), the site of Alsbury, a software consulting firm, and is being extracted from that site so other sites can share it.
 
-> **Status: early.** The Blog's domain (Posts, Tags, images, Revisions, Author Profiles and the Markdown pipeline), its routes, controllers and MCP tools live in this package. The React pages move in next; until then the host provides the Inertia pages the controllers render. Until 1.0, minor versions may break things.
+> **Status: early.** The Blog's domain (Posts, Tags, images, Revisions, Author Profiles and the Markdown pipeline), its routes, controllers, MCP tools and React pages live in this package. Until 1.0, minor versions may break things.
 
 ## Requirements
 
@@ -107,6 +107,67 @@ Set `blog.mcp.server_label` to name the server and add " Server: {label}." to ev
 
 Every write tool reports what it did, or why it was refused, to a `ToolCallRecorder`. The default records nothing; bind your own to keep an activity log.
 
+### React pages
+
+The package ships its pages and editor as TypeScript source; your site's Vite build compiles them. The pages use your shadcn components from `@/components/ui` (button, input, dialog, label, spinner, badge, textarea, skeleton, dropdown-menu, card) and `cn` from `@/lib/utils`.
+
+Point Vite, TypeScript and Tailwind at the package:
+
+```ts
+// vite.config.ts
+resolve: {
+    alias: {
+        '@alsbury/blog': fileURLToPath(new URL('./vendor/alsbury/laravel-blog/resources/js', import.meta.url)),
+    },
+},
+```
+
+```jsonc
+// tsconfig.json
+"paths": { "@alsbury/blog/*": ["./vendor/alsbury/laravel-blog/resources/js/*"] },
+"include": ["vendor/alsbury/laravel-blog/resources/js/**/*.ts", "vendor/alsbury/laravel-blog/resources/js/**/*.tsx"]
+```
+
+```css
+/* resources/css/app.css */
+@source '../../vendor/alsbury/laravel-blog/resources/js';
+```
+
+The controllers render `blog::` pages, such as `blog::site/show`. Resolve them in `app.tsx`, and give the public pages your layout and the dashboard pages your dashboard layout:
+
+```tsx
+import { findBlogPage } from '@alsbury/blog/resolve';
+import { BlogSlotsProvider } from '@alsbury/blog/slots';
+
+createInertiaApp({
+    resolve: async (name) => {
+        const page =
+            findBlogPage(name, import.meta.glob('@alsbury/blog/pages/**/*.tsx'), import.meta.glob('./vendor/blog/pages/**/*.tsx')) ??
+            import.meta.glob('./pages/**/*.tsx')[`./pages/${name}.tsx`];
+
+        return (await page()).default;
+    },
+    layout: (name) => (name.startsWith('blog::site/') ? SiteLayout : AppLayout),
+    withApp: (app) => <BlogSlotsProvider slots={mySlots}>{app}</BlogSlotsProvider>,
+});
+```
+
+In your root Blade view, preload the page with `Blog::pageEntry()`:
+
+```blade
+@vite(['resources/js/app.tsx', \Alsbury\Blog\Blog::pageEntry($page['component'])])
+```
+
+Slots are the parts of the public pages that belong to your site. Each has a plain default:
+
+- `Head`: the title and meta tags, for the index (with its Tag, if any) or a Post.
+- `IndexHero`: the heading above the list of Posts.
+- `PostFooter`: shown after the list and after each Post, such as a call to action.
+
+The pages build URLs from `blogRoutes`, which the server shares on Blog pages, so they don't need your site's Wayfinder routes. Set `blog.routes.dashboard_home` to the name of your dashboard's home route to start the dashboard breadcrumbs with it.
+
+A page copied to `resources/js/vendor/blog/pages/` with the same path is used instead of the package's.
+
 ### Replacing a default
 
 Bind your own implementation in one of your service providers:
@@ -121,7 +182,7 @@ $this->app->singleton(BlogVisibility::class, MySiteBlogVisibility::class);
 2. Models, actions, policies and the Markdown pipeline (0.2)
 3. Public and dashboard routes, mounted where your site wants them (0.3)
 4. MCP tools, as a section your MCP server includes (0.4)
-5. React pages and editor, with layout slots and per-file overrides
+5. React pages and editor, with layout slots (0.5); per-file component overrides, Blog CSS and the Author Profile form next
 6. A Testbench suite that runs without a host site
 
 ## Contributing
