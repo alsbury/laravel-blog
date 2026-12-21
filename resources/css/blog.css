@@ -1,5 +1,5 @@
 /*
- * The Blog's styles: rendered Post bodies, Video Blocks and Gallery Blocks.
+ * The Blog's styles: rendered Post bodies, Video, Embed and Gallery Blocks.
  * A site imports this file from its own CSS, after Tailwind and the
  * typography plugin. Colours come from the site's shadcn tokens, so the Blog
  * follows the site's theme. A site may also define --color-slate-deep (body
@@ -49,6 +49,21 @@
         width: 100%;
         height: 100%;
         border: 0;
+    }
+}
+
+/*
+ * An Embed Block's HTML, spaced like an image and kept within the column.
+ */
+@layer components {
+    .html-embed {
+        margin-block: 2em;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .html-embed iframe {
+        max-width: 100%;
     }
 }
 

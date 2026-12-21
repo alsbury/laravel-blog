@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { MouseEvent } from 'react';
 
 /**
@@ -32,12 +33,51 @@ function scrollGallery(event: MouseEvent<HTMLDivElement>) {
 }
 
 /**
+ * Put each Embed Block's HTML into the page and run its scripts. The server
+ * wraps the HTML in a template so nothing in it runs until now, and scripts
+ * are recreated because a script added as markup never runs.
+ */
+function mountHtmlEmbeds(container: HTMLElement) {
+    container
+        .querySelectorAll<HTMLTemplateElement>('template[data-html-embed]')
+        .forEach((template) => {
+            const embed = template.content.cloneNode(true) as DocumentFragment;
+
+            embed.querySelectorAll('script').forEach((inert) => {
+                const script = document.createElement('script');
+
+                for (const attribute of Array.from(inert.attributes)) {
+                    script.setAttribute(attribute.name, attribute.value);
+                }
+
+                if (!inert.hasAttribute('async')) {
+                    script.async = false;
+                }
+
+                script.text = inert.text;
+                inert.replaceWith(script);
+            });
+
+            template.replaceWith(embed);
+        });
+}
+
+/**
  * A Post body rendered by the server, styled for reading. Shared by the
  * public Post page and the editor preview so the two always match.
  */
 export function PostBody({ html }: { html: string }) {
+    const body = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        if (body.current) {
+            mountHtmlEmbeds(body.current);
+        }
+    }, [html]);
+
     return (
         <div
+            ref={body}
             className="prose prose-lg max-w-none prose-blog"
             onClick={scrollGallery}
             dangerouslySetInnerHTML={{ __html: html }}
