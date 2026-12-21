@@ -232,6 +232,7 @@ $this->app->singleton(BlogVisibility::class, MySiteBlogVisibility::class);
 4. MCP tools, as a section your MCP server includes (0.4)
 5. React pages and editor, with layout slots (0.5); per-file overrides, Blog CSS and the Author profile form (0.6)
 6. A Testbench suite that runs without a host site, and migrations that publish without duplicating (0.7)
+7. Developed in this repository; alsbury.net installs it from Packagist
 
 ## Testing
 
@@ -244,7 +245,7 @@ composer test
 
 ## Contributing
 
-This package is developed inside the alsbury.net codebase and mirrored here, so it is shared as-is. Issues are welcome, but there is no promise of support.
+This package is built for alsbury.net and shared as-is. Issues and pull requests are welcome, but there is no promise of support.
 
 ## Security
 

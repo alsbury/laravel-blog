@@ -8,8 +8,8 @@ A Laravel package (`Alsbury\Blog`) providing a Markdown Blog, a dashboard editor
 
 ## Where the code lives
 
-- Development happens in the alsbury.net site repository, under `packages/blog`. That site installs this package through a Composer path repository.
-- This repository is produced with `git subtree split --prefix=packages/blog`. Don't commit here directly. Make the change under `packages/blog` in the site repository, then split and push.
+- This repository is the package's home. Make every change here, on a branch, through a pull request to `main`.
+- Sites install it from Packagist. To try an unreleased change in a site, point that site at a branch with a Composer VCS repository or a local path repository, and don't commit that override.
 - Releases are git tags (`vX.Y.Z`) on this repository's `main`.
 
 ## Layout
@@ -44,7 +44,7 @@ workbench/                The bare host the suite runs in: a User that implement
 - **Public API is semver.** Contracts, config keys, route names, migrations and MCP tool names and inputs are public. Changing or removing one is a breaking change.
 - Follow Laravel conventions: constructor property promotion, explicit return and parameter types, PHPDoc over inline comments, curly braces on every control structure.
 - Format with Pint. The code must pass Larastan at level 7.
-- Every change needs a Pest test. Put it in the package's own suite under `tests/Feature` (run `composer test` here) when it needs no host, and in the host site when it covers how the site wires the Blog in.
+- Every change needs a Pest test in `tests/` (run `composer test`). Test how a particular site wires the Blog in from that site's own suite.
 - Never rename or re-timestamp a shipped migration. Sites skip a published migration by its file name, so a rename would duplicate it. Change the schema with a new migration.
 
 ## Commit messages
