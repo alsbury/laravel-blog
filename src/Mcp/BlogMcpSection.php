@@ -57,6 +57,7 @@ class BlogMcpSection implements McpSection
         - Send only the fields that change.
         - Agents can't add images. Wherever one belongs, write an HTML comment in the body, `<!-- image: what it shows; alt: suggested alt text -->`, and list those spots in your reply. The User uploads the images in the editor afterwards.
         - To place a YouTube or Vimeo video, write a fenced code block labelled `video` with `key: value` lines: `url` and `title` are required, `caption` and `start` (`90` or `1:30`) are optional, and nothing else is allowed. A save with an invalid one is refused with a message naming the block; fix it and save again.
+        - To place an embed code a provider gives you, such as a social post, podcast player, map or form, write a fenced code block labelled `embed` holding the HTML exactly as given, scripts included. It renders as that HTML. Raw HTML anywhere else in the body is stripped. For YouTube and Vimeo, use a `video` block instead.
         - To group images already uploaded to the Post, write a fenced code block labelled `gallery`: `layout` (`side-by-side`, `grid`, `masonry` or `carousel`), optional `columns` (2 to 4, for grid and masonry) and `caption`, and `images`, a list of items with `url`, `alt` and optional `caption`. Every url must be an uploaded Blog image, and every image needs alt text to publish.
         - The Featured Image is optional; mention when a Post has none.
         - Fix every problem in `publish_problems` before publishing.

@@ -175,7 +175,7 @@ Slots are the parts of the public pages that belong to your site. Each has a pla
 
 The pages build URLs from `blogRoutes`, which the server shares on Blog pages, so they don't need your site's Wayfinder routes. Set `blog.routes.dashboard_home` to the name of your dashboard's home route to start the dashboard breadcrumbs with it.
 
-Import the Blog's styles (Post bodies, Video and Gallery Blocks) after Tailwind and the typography plugin. They use your shadcn tokens, plus `--color-slate-deep` and `--color-brand` when you define them:
+Import the Blog's styles (Post bodies, Video, Embed and Gallery Blocks) after Tailwind and the typography plugin. They use your shadcn tokens, plus `--color-slate-deep` and `--color-brand` when you define them:
 
 ```css
 @import '../../vendor/alsbury/laravel-blog/resources/css/blog.css';

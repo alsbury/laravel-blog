@@ -192,6 +192,7 @@ class PostMarkdownRenderer
         $environment->addExtension(new HeadingPermalinkExtension);
         $environment->addExtension(new ExternalLinkExtension);
         $environment->addRenderer(Image::class, $this->imageRenderer(), 10);
+        $environment->addRenderer(FencedCode::class, new EmbedBlockRenderer, 30);
         $environment->addRenderer(FencedCode::class, new GalleryBlockRenderer($this->imageRenderer()), 20);
         $environment->addRenderer(FencedCode::class, new VideoBlockRenderer, 10);
 
