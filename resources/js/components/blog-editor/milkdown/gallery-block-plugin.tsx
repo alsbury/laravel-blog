@@ -4,8 +4,8 @@ import type { EditorView, NodeView } from '@milkdown/kit/prose/view';
 import { $command, $nodeSchema, $remark, $view } from '@milkdown/kit/utils';
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
+import { GalleryBlockView } from '@alsbury/blog/components/blog-editor/milkdown/gallery-block-view';
 import { GALLERY_BLOCK_LANGUAGE } from '@alsbury/blog/lib/gallery-block';
-import { GalleryBlockView } from './gallery-block-view';
 
 /**
  * The Milkdown plugin for Gallery Blocks: a fenced code block labelled `gallery`

@@ -2,12 +2,12 @@ import { Images, Pencil, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { GalleryBlockDialog } from '@alsbury/blog/components/blog-editor/gallery-block-dialog';
+import { GalleryPreview } from '@alsbury/blog/components/blog-editor/gallery-preview';
 import {
     GALLERY_LAYOUTS,
     readGalleryBlock,
 } from '@alsbury/blog/lib/gallery-block';
-import { GalleryBlockDialog } from '../gallery-block-dialog';
-import { GalleryPreview } from '../gallery-preview';
 
 /**
  * A Gallery Block inside the editor: its photos laid out as the public Post

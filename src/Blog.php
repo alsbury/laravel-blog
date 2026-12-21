@@ -3,6 +3,7 @@
 namespace Alsbury\Blog;
 
 use Alsbury\Blog\Contracts\BlogAuthor;
+use Alsbury\Blog\Http\Controllers\Settings\AuthorProfileController;
 use Alsbury\Blog\Http\Middleware\EnsureBlogIsVisible;
 use Alsbury\Blog\Http\Middleware\ShareBlogRoutes;
 use Illuminate\Database\Eloquent\Model;
@@ -54,6 +55,45 @@ final class Blog
     public static function dashboardRoutes(): void
     {
         Route::middleware(ShareBlogRoutes::class)->group(__DIR__.'/../routes/dashboard.php');
+    }
+
+    /**
+     * Registers the Author profile routes, author-profile.update and
+     * author-profile.photo.destroy, under settings/profile/author. Call it
+     * inside the host's authenticated settings group; the form sits on the
+     * host's profile settings page and each save redirects back to it.
+     */
+    public static function authorProfileRoutes(): void
+    {
+        Route::group([], __DIR__.'/../routes/settings.php');
+    }
+
+    /**
+     * The Author profile form's props for a Staff User: its values,
+     * prefilled from the account until a profile is saved, and the URLs it
+     * posts to.
+     *
+     * @return array{values: array<string, string|null>, urls: array{update: string, removePhoto: string}}
+     */
+    public static function authorProfileForm(BlogAuthor&Model $user): array
+    {
+        $author = $user->authorProfile;
+
+        return [
+            'values' => [
+                'display_name' => $author->display_name ?? $user->bylineName(),
+                'job_title' => $author?->job_title,
+                'bio' => $author?->bio,
+                'photo_url' => $author?->photoUrl(192),
+                'linkedin_url' => $author?->linkedin_url,
+                'website_url' => $author?->website_url,
+                'github_url' => $author?->github_url,
+            ],
+            'urls' => [
+                'update' => action([AuthorProfileController::class, 'update']),
+                'removePhoto' => action([AuthorProfileController::class, 'destroyPhoto']),
+            ],
+        ];
     }
 
     /**

@@ -44,8 +44,11 @@ import { Button } from '@/components/ui/button';
 import {
     galleryBlock,
     insertGalleryBlockCommand,
-} from './gallery-block-plugin';
-import { insertVideoBlockCommand, videoBlock } from './video-block-plugin';
+} from '@alsbury/blog/components/blog-editor/milkdown/gallery-block-plugin';
+import {
+    insertVideoBlockCommand,
+    videoBlock,
+} from '@alsbury/blog/components/blog-editor/milkdown/video-block-plugin';
 
 export type RichBodyEditorHandle = {
     insertMarkdown: (markdown: string) => void;

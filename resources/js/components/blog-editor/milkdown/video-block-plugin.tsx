@@ -4,8 +4,8 @@ import type { EditorView, NodeView } from '@milkdown/kit/prose/view';
 import { $command, $nodeSchema, $remark, $view } from '@milkdown/kit/utils';
 import { createRoot } from 'react-dom/client';
 import type { Root } from 'react-dom/client';
+import { VideoBlockView } from '@alsbury/blog/components/blog-editor/milkdown/video-block-view';
 import { VIDEO_BLOCK_LANGUAGE } from '@alsbury/blog/lib/video-embed';
-import { VideoBlockView } from './video-block-view';
 
 /**
  * The Milkdown plugin for Video Blocks: a fenced code block labelled `video`

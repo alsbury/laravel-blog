@@ -166,7 +166,46 @@ Slots are the parts of the public pages that belong to your site. Each has a pla
 
 The pages build URLs from `blogRoutes`, which the server shares on Blog pages, so they don't need your site's Wayfinder routes. Set `blog.routes.dashboard_home` to the name of your dashboard's home route to start the dashboard breadcrumbs with it.
 
-A page copied to `resources/js/vendor/blog/pages/` with the same path is used instead of the package's.
+Import the Blog's styles (Post bodies, Video and Gallery Blocks) after Tailwind and the typography plugin. They use your shadcn tokens, plus `--color-slate-deep` and `--color-brand` when you define them:
+
+```css
+@import '../../vendor/alsbury/laravel-blog/resources/css/blog.css';
+```
+
+### Overriding a page or component
+
+Add the package's Vite plugin before the others, so every `@alsbury/blog/...` import checks your site first:
+
+```ts
+import { blogOverrides } from './vendor/alsbury/laravel-blog/resources/vite/overrides';
+
+plugins: [blogOverrides(), /* ... */],
+```
+
+Then copy the files you want to change into `resources/js/vendor/blog/` and edit them there:
+
+```bash
+php artisan blog:publish components/PostBody.tsx
+php artisan blog:publish --pages        # or --components
+```
+
+Delete a copy to go back to the package's file. A copy stops getting package fixes, so after upgrading run `php artisan blog:overrides`: it lists your copies and flags any whose package original has changed since you published it. Prefer slots for small changes.
+
+### Author profile
+
+Register the routes inside your authenticated settings group, and pass the form's props to your profile settings page:
+
+```php
+Blog::authorProfileRoutes();
+
+'authorProfile' => $user->can('create', Post::class) ? Blog::authorProfileForm($user) : null,
+```
+
+```tsx
+import AuthorProfileForm from '@alsbury/blog/components/author-profile-form';
+
+{authorProfile && <AuthorProfileForm {...authorProfile} />}
+```
 
 ### Replacing a default
 
@@ -182,7 +221,7 @@ $this->app->singleton(BlogVisibility::class, MySiteBlogVisibility::class);
 2. Models, actions, policies and the Markdown pipeline (0.2)
 3. Public and dashboard routes, mounted where your site wants them (0.3)
 4. MCP tools, as a section your MCP server includes (0.4)
-5. React pages and editor, with layout slots (0.5); per-file component overrides, Blog CSS and the Author Profile form next
+5. React pages and editor, with layout slots (0.5); per-file overrides, Blog CSS and the Author profile form (0.6)
 6. A Testbench suite that runs without a host site
 
 ## Contributing

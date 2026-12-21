@@ -48,6 +48,14 @@ export type AuthorProfileValues = {
     github_url: string | null;
 };
 
+/**
+ * The Author profile form's props, from Blog::authorProfileForm().
+ */
+export type AuthorProfileForm = {
+    values: AuthorProfileValues;
+    urls: { update: string; removePhoto: string };
+};
+
 export type Paginated<T> = {
     data: T[];
     links: {

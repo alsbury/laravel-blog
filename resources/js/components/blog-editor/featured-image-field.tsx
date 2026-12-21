@@ -2,8 +2,8 @@ import { ImageIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ImageUploadDialog } from '@alsbury/blog/components/blog-editor/image-upload-dialog';
 import InputError from '@alsbury/blog/components/input-error';
-import { ImageUploadDialog } from './image-upload-dialog';
 
 export type FeaturedImageValue = {
     id: number;

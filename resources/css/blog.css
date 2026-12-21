@@ -1,0 +1,194 @@
+/*
+ * The Blog's styles: rendered Post bodies, Video Blocks and Gallery Blocks.
+ * A site imports this file from its own CSS, after Tailwind and the
+ * typography plugin. Colours come from the site's shadcn tokens, so the Blog
+ * follows the site's theme. A site may also define --color-slate-deep (body
+ * text) and --color-brand (links and accents); without them the Blog uses
+ * the foreground and primary colours.
+ */
+
+/*
+ * Rendered Post bodies. Maps the typography plugin's colours onto the site's
+ * tokens.
+ */
+@utility prose-blog {
+    --tw-prose-body: var(--color-slate-deep, var(--color-foreground));
+    --tw-prose-headings: var(--color-foreground);
+    --tw-prose-lead: var(--color-slate-deep, var(--color-foreground));
+    --tw-prose-links: var(--color-brand, var(--color-primary));
+    --tw-prose-bold: var(--color-foreground);
+    --tw-prose-counters: var(--color-muted-foreground);
+    --tw-prose-bullets: var(--color-muted-foreground);
+    --tw-prose-hr: var(--color-border);
+    --tw-prose-quotes: var(--color-foreground);
+    --tw-prose-quote-borders: var(--color-brand, var(--color-primary));
+    --tw-prose-captions: var(--color-muted-foreground);
+    --tw-prose-code: var(--color-foreground);
+    --tw-prose-pre-code: var(--color-foreground);
+    --tw-prose-pre-bg: var(--color-secondary);
+    --tw-prose-th-borders: var(--color-border);
+    --tw-prose-td-borders: var(--color-border);
+}
+
+/*
+ * A Video Block's player: full column width at 16:9, its caption styled like
+ * an image's.
+ */
+@layer components {
+    .video-embed .video-embed-frame {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border-radius: var(--radius-lg, 0.5rem);
+        background: var(--color-secondary);
+    }
+
+    .video-embed iframe {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+}
+
+/*
+ * A Gallery Block's images in their layout. The rich editor previews with
+ * the same classes, so a gallery looks the same there as on the Post.
+ */
+@layer components {
+    .post-gallery {
+        margin-block: 2em;
+    }
+
+    .post-gallery img {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin: 0;
+        border-radius: var(--radius-md, 0.375rem);
+    }
+
+    .post-gallery .post-gallery-item {
+        min-width: 0;
+        margin: 0;
+    }
+
+    .post-gallery figcaption {
+        margin-top: 0.5em;
+        font-size: 0.875em;
+        text-align: center;
+        color: var(--color-muted-foreground);
+    }
+
+    .post-gallery-items {
+        gap: 0.5rem;
+    }
+
+    /* Side by side: one row, every image the same height. */
+    .post-gallery-side-by-side .post-gallery-items {
+        display: flex;
+        flex-direction: column;
+    }
+
+    @media (min-width: 40rem) {
+        .post-gallery-side-by-side .post-gallery-items {
+            flex-direction: row;
+            align-items: flex-start;
+        }
+
+        .post-gallery-side-by-side .post-gallery-item {
+            flex: var(--gallery-aspect, 1) 1 0%;
+        }
+    }
+
+    /* Grid: square tiles in even columns. */
+    .post-gallery-grid .post-gallery-items {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .post-gallery-grid img {
+        aspect-ratio: 1;
+        object-fit: cover;
+    }
+
+    /* Masonry: columns of uncropped images. */
+    .post-gallery-masonry .post-gallery-items {
+        columns: 2;
+        column-gap: 0.5rem;
+    }
+
+    .post-gallery-masonry .post-gallery-item {
+        break-inside: avoid;
+        margin-bottom: 0.5rem;
+    }
+
+    @media (min-width: 48rem) {
+        .post-gallery-grid .post-gallery-items {
+            grid-template-columns: repeat(
+                var(--gallery-columns, 3),
+                minmax(0, 1fr)
+            );
+        }
+
+        .post-gallery-masonry .post-gallery-items {
+            columns: var(--gallery-columns, 3);
+        }
+    }
+
+    /* Carousel: one image at a time, swiped or scrolled. */
+    .post-gallery-carousel .post-gallery-items {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        border-radius: var(--radius-md, 0.375rem);
+    }
+
+    .post-gallery-carousel .post-gallery-items::-webkit-scrollbar {
+        display: none;
+    }
+
+    .post-gallery-carousel .post-gallery-item {
+        flex: 0 0 100%;
+        scroll-snap-align: center;
+    }
+
+    .post-gallery-carousel img {
+        aspect-ratio: 3 / 2;
+        object-fit: contain;
+        background: var(--color-secondary);
+    }
+
+    .post-gallery-controls {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+
+    .post-gallery-controls button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.25rem;
+        height: 2.25rem;
+        border: 1px solid var(--color-border);
+        border-radius: 9999px;
+        background: var(--color-background);
+        cursor: pointer;
+    }
+
+    .post-gallery-controls button:hover {
+        background: var(--color-accent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .post-gallery-carousel .post-gallery-items {
+            scroll-behavior: auto;
+        }
+    }
+}

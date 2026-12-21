@@ -2,8 +2,8 @@ import { Pencil, Trash2, Video } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { VideoBlockDialog } from '@alsbury/blog/components/blog-editor/video-block-dialog';
 import { readVideoBlock } from '@alsbury/blog/lib/video-embed';
-import { VideoBlockDialog } from '../video-block-dialog';
 
 /**
  * A Video Block inside the editor: the player as the public Post shows it,

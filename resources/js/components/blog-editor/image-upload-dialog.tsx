@@ -12,12 +12,15 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import InputError from '@alsbury/blog/components/input-error';
 import {
     ACCEPTED_IMAGE_TYPES,
     usePostImageUpload,
-} from './use-post-image-upload';
-import type { UploadedImage, UploadStage } from './use-post-image-upload';
+} from '@alsbury/blog/components/blog-editor/use-post-image-upload';
+import type {
+    UploadedImage,
+    UploadStage,
+} from '@alsbury/blog/components/blog-editor/use-post-image-upload';
+import InputError from '@alsbury/blog/components/input-error';
 
 const STAGES: { stage: UploadStage; label: string }[] = [
     { stage: 'preparing', label: 'Preparing upload' },

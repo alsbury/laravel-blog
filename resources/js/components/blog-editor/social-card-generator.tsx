@@ -20,8 +20,8 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
-import { usePostImageUpload } from './use-post-image-upload';
-import type { UploadedImage } from './use-post-image-upload';
+import { usePostImageUpload } from '@alsbury/blog/components/blog-editor/use-post-image-upload';
+import type { UploadedImage } from '@alsbury/blog/components/blog-editor/use-post-image-upload';
 
 const SOCIAL_CARD_WIDTH = 1200;
 const SOCIAL_CARD_HEIGHT = 630;

@@ -20,6 +20,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
+import { GalleryPreview } from '@alsbury/blog/components/blog-editor/gallery-preview';
+import {
+    ACCEPTED_IMAGE_TYPES,
+    usePostImageUpload,
+} from '@alsbury/blog/components/blog-editor/use-post-image-upload';
 import InputError from '@alsbury/blog/components/input-error';
 import {
     COLUMN_LAYOUTS,
@@ -35,11 +40,6 @@ import type {
     GalleryImage,
     GallerySettings,
 } from '@alsbury/blog/lib/gallery-block';
-import { GalleryPreview } from './gallery-preview';
-import {
-    ACCEPTED_IMAGE_TYPES,
-    usePostImageUpload,
-} from './use-post-image-upload';
 
 const COLUMN_CHOICES = Array.from(
     { length: MAX_COLUMNS - MIN_COLUMNS + 1 },

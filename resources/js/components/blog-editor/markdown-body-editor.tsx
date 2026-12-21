@@ -2,11 +2,11 @@ import { FileCode, ImagePlus, Images, Type, Video } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { ClipboardEvent, DragEvent } from 'react';
 import { Button } from '@/components/ui/button';
-import { GalleryBlockDialog } from './gallery-block-dialog';
-import { ImageUploadDialog } from './image-upload-dialog';
-import { RichBodyEditor } from './milkdown/rich-body-editor';
-import type { RichBodyEditorHandle } from './milkdown/rich-body-editor';
-import { VideoBlockDialog } from './video-block-dialog';
+import { GalleryBlockDialog } from '@alsbury/blog/components/blog-editor/gallery-block-dialog';
+import { ImageUploadDialog } from '@alsbury/blog/components/blog-editor/image-upload-dialog';
+import { RichBodyEditor } from '@alsbury/blog/components/blog-editor/milkdown/rich-body-editor';
+import type { RichBodyEditorHandle } from '@alsbury/blog/components/blog-editor/milkdown/rich-body-editor';
+import { VideoBlockDialog } from '@alsbury/blog/components/blog-editor/video-block-dialog';
 
 type Mode = 'rich' | 'markdown';
 

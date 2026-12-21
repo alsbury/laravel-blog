@@ -3,7 +3,9 @@
 namespace Alsbury\Blog;
 
 use Alsbury\Blog\Authorization\PermissionNameAuthorizer;
+use Alsbury\Blog\Console\ListOverridesCommand;
 use Alsbury\Blog\Console\PrunePostImagesCommand;
+use Alsbury\Blog\Console\PublishFrontendCommand;
 use Alsbury\Blog\Contracts\BlogAuthorizer;
 use Alsbury\Blog\Contracts\BlogMediaStore;
 use Alsbury\Blog\Contracts\BlogVisibility;
@@ -68,7 +70,9 @@ class BlogServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([
+                ListOverridesCommand::class,
                 PrunePostImagesCommand::class,
+                PublishFrontendCommand::class,
             ]);
         }
     }
