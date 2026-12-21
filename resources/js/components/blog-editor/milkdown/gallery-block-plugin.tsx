@@ -8,7 +8,7 @@ import { GalleryBlockView } from '@alsbury/blog/components/blog-editor/milkdown/
 import { GALLERY_BLOCK_LANGUAGE } from '@alsbury/blog/lib/gallery-block';
 
 /**
- * The Milkdown plugin for Gallery Blocks: a fenced code block labelled `gallery`
+ * The Milkdown plugin for Gallery Blocks: a fenced code block labelled `embed:gallery`
  * holding YAML settings. In the editor it is one atomic block that shows the
  * photos in their layout as the public Post will, and opens a form to change
  * them.

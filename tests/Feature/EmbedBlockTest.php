@@ -1,15 +1,18 @@
 <?php
 
+use Alsbury\Blog\Actions\SavePost;
 use Alsbury\Blog\Models\Post;
 use Alsbury\Blog\Support\PostMarkdownRenderer;
+use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
+use Workbench\App\Models\User;
 
 /**
  * A body with an Embed Block holding the given HTML.
  */
 function embedBlock(string $html): string
 {
-    return "Intro.\n\n```embed\n{$html}\n```\n\nMore.";
+    return "Intro.\n\n```embed:html\n{$html}\n```\n\nMore.";
 }
 
 function renderedEmbedBody(string $markdown): string
@@ -46,9 +49,31 @@ test('an html code block still shows as code', function () {
 });
 
 test('an empty Embed Block shows as an empty code block', function () {
-    expect(renderedEmbedBody("```embed\n```"))
-        ->toContain('<pre><code class="language-embed">')
+    expect(renderedEmbedBody("```embed:html\n```"))
+        ->toContain('<pre><code class="language-embed:html">')
         ->not->toContain('html-embed');
+});
+
+test('saving a Post with an empty HTML Embed is refused', function () {
+    $actor = User::factory()->staff()->create();
+
+    try {
+        app(SavePost::class)->handle($actor, null, ['title' => 'Embeds', 'body' => embedBlock('')]);
+        $this->fail('The save was not refused.');
+    } catch (ValidationException $exception) {
+        expect($exception->errors())->toBe(['body' => ['HTML embed 1: it needs the embed HTML.']]);
+    }
+
+    expect(Post::count())->toBe(0);
+});
+
+test('a valid HTML Embed saves', function () {
+    $actor = User::factory()->staff()->create();
+    $body = embedBlock('<div id="map-embed">Map</div>');
+
+    $post = app(SavePost::class)->handle($actor, null, ['title' => 'Embeds', 'body' => $body]);
+
+    expect($post->fresh()->body)->toBe($body);
 });
 
 test('a Published Post carries its Embed Block to the page', function () {

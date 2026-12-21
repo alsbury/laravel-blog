@@ -175,6 +175,60 @@ class PostMarkdownRenderer
         return $problems;
     }
 
+    /**
+     * What is wrong with each invalid Image Block in a body, in order. An
+     * invalid block would show as plain code, so saving one is refused.
+     *
+     * @return list<string>
+     */
+    public function imageBlockProblems(string $markdown): array
+    {
+        $problems = [];
+        $number = 0;
+
+        foreach ($this->parse($markdown)->iterator() as $node) {
+            if (! $node instanceof FencedCode || ! FencedBlockDispatcher::isEmbed($node, ImageBlock::TYPE)) {
+                continue;
+            }
+
+            $number++;
+
+            try {
+                ImageBlock::fromBlock($node->getLiteral());
+            } catch (InvalidArgumentException $exception) {
+                $problems[] = "Image block {$number}: {$exception->getMessage()}";
+            }
+        }
+
+        return $problems;
+    }
+
+    /**
+     * What is wrong with each empty HTML Embed Block in a body, in order. An
+     * empty block would show as plain code, so saving one is refused.
+     *
+     * @return list<string>
+     */
+    public function htmlEmbedProblems(string $markdown): array
+    {
+        $problems = [];
+        $number = 0;
+
+        foreach ($this->parse($markdown)->iterator() as $node) {
+            if (! $node instanceof FencedCode || ! FencedBlockDispatcher::isEmbed($node, EmbedBlockRenderer::TYPE)) {
+                continue;
+            }
+
+            $number++;
+
+            if (trim($node->getLiteral()) === '') {
+                $problems[] = "HTML embed {$number}: it needs the embed HTML.";
+            }
+        }
+
+        return $problems;
+    }
+
     public function parse(string $markdown): Document
     {
         return (new MarkdownParser($this->converter()->getEnvironment()))->parse($markdown);
@@ -192,9 +246,7 @@ class PostMarkdownRenderer
         $environment->addExtension(new HeadingPermalinkExtension);
         $environment->addExtension(new ExternalLinkExtension);
         $environment->addRenderer(Image::class, $this->imageRenderer(), 10);
-        $environment->addRenderer(FencedCode::class, new EmbedBlockRenderer, 30);
-        $environment->addRenderer(FencedCode::class, new GalleryBlockRenderer($this->imageRenderer()), 20);
-        $environment->addRenderer(FencedCode::class, new VideoBlockRenderer, 10);
+        $environment->addRenderer(FencedCode::class, $this->fencedBlocks(), 10);
 
         return $this->converter = new MarkdownConverter($environment);
     }
@@ -204,9 +256,21 @@ class PostMarkdownRenderer
         return $this->imageRenderer ??= new ResponsiveImageRenderer;
     }
 
+    private function fencedBlocks(): FencedBlockDispatcher
+    {
+        $images = $this->imageRenderer();
+
+        return new FencedBlockDispatcher([
+            EmbedBlockRenderer::TYPE => new EmbedBlockRenderer,
+            'video' => new VideoBlockRenderer,
+            ImageBlock::TYPE => new ImageBlockRenderer($images),
+            'gallery' => new GalleryBlockRenderer($images),
+        ]);
+    }
+
     /**
-     * Every image in a body, in order, with its alt text: Inline Images and
-     * the images Gallery Blocks name.
+     * Every image in a body, in order, with its alt text: Inline Images,
+     * Image Blocks, and the images Gallery Blocks name.
      *
      * @return list<array{url: string, alt: string}>
      */
@@ -219,6 +283,12 @@ class PostMarkdownRenderer
                 $images[] = ['url' => $node->getUrl(), 'alt' => ResponsiveImageRenderer::altText($node)];
             } elseif ($node instanceof FencedCode && GalleryBlockRenderer::isGalleryBlock($node)) {
                 array_push($images, ...GalleryBlock::imagesIn($node->getLiteral()));
+            } elseif ($node instanceof FencedCode && FencedBlockDispatcher::isEmbed($node, ImageBlock::TYPE)) {
+                $image = ImageBlock::imageIn($node->getLiteral());
+
+                if ($image !== null) {
+                    $images[] = $image;
+                }
             }
         }
 

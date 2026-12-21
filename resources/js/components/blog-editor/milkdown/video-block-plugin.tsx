@@ -8,7 +8,7 @@ import { VideoBlockView } from '@alsbury/blog/components/blog-editor/milkdown/vi
 import { VIDEO_BLOCK_LANGUAGE } from '@alsbury/blog/lib/video-embed';
 
 /**
- * The Milkdown plugin for Video Blocks: a fenced code block labelled `video`
+ * The Milkdown plugin for Video Blocks: a fenced code block labelled `embed:video`
  * holding YAML settings. In the editor it is one atomic block that shows the
  * player as the public Post will, and opens a form to change its settings.
  * It is written back as the same fenced block, so the Markdown stays the

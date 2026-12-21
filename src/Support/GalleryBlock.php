@@ -8,9 +8,9 @@ use Symfony\Component\Yaml\Yaml;
 
 /**
  * A set of uploaded images placed in a Post body with a Gallery Block: a
- * fenced code block whose language is `gallery`, holding YAML settings.
+ * fenced code block whose language is `embed:gallery`, holding YAML settings.
  *
- * ```gallery
+ * ```embed:gallery
  * layout: masonry
  * columns: 3
  * caption: Optional text shown under the gallery.
@@ -25,7 +25,7 @@ use Symfony\Component\Yaml\Yaml;
  */
 final readonly class GalleryBlock
 {
-    public const string LANGUAGE = 'gallery';
+    public const string LANGUAGE = 'embed:gallery';
 
     /** @var list<string> */
     public const array KEYS = ['layout', 'columns', 'caption', 'images'];

@@ -46,14 +46,24 @@ import {
     insertGalleryBlockCommand,
 } from '@alsbury/blog/components/blog-editor/milkdown/gallery-block-plugin';
 import {
+    htmlEmbed,
+    insertHtmlEmbedCommand,
+} from '@alsbury/blog/components/blog-editor/milkdown/html-embed-plugin';
+import {
+    imageBlock,
+    insertImageBlockCommand,
+} from '@alsbury/blog/components/blog-editor/milkdown/image-block-plugin';
+import {
     insertVideoBlockCommand,
     videoBlock,
 } from '@alsbury/blog/components/blog-editor/milkdown/video-block-plugin';
 
 export type RichBodyEditorHandle = {
     insertMarkdown: (markdown: string) => void;
+    insertImageBlock: (settings: string) => void;
     insertVideoBlock: (settings: string) => void;
     insertGalleryBlock: (settings: string) => void;
+    insertHtmlEmbed: (html: string) => void;
 };
 
 type Props = {
@@ -74,7 +84,7 @@ function firstImage(files: FileList | undefined | null): File | null {
 
 /**
  * Milkdown with the CommonMark and GFM features the Blog renders, plus
- * Video and Gallery Blocks. Markdown stays the stored format: blocks the writer does not
+ * Image, Video, Gallery and HTML Embed Blocks. Markdown stays the stored format: blocks the writer does not
  * touch keep their original Markdown.
  */
 function RichBodyEditorInner({
@@ -147,7 +157,9 @@ function RichBodyEditorInner({
             .use(clipboard)
             .use(listener)
             .use(videoBlock)
-            .use(galleryBlock),
+            .use(galleryBlock)
+            .use(imageBlock)
+            .use(htmlEmbed),
     );
 
     useEffect(() => {
@@ -161,10 +173,14 @@ function RichBodyEditorInner({
 
     useImperativeHandle(handle, () => ({
         insertMarkdown: (markdown) => get()?.action(insert(markdown)),
+        insertImageBlock: (settings) =>
+            get()?.action(callCommand(insertImageBlockCommand.key, settings)),
         insertVideoBlock: (settings) =>
             get()?.action(callCommand(insertVideoBlockCommand.key, settings)),
         insertGalleryBlock: (settings) =>
             get()?.action(callCommand(insertGalleryBlockCommand.key, settings)),
+        insertHtmlEmbed: (html) =>
+            get()?.action(callCommand(insertHtmlEmbedCommand.key, html)),
     }));
 
     function run<T>(command: CmdKey<T>, payload?: T) {

@@ -6,7 +6,7 @@ import { parse, stringify } from 'yaml';
  * editor can preview a Video Block exactly as the public Post renders it.
  * The server stays the judge: saving a Post re-checks every Video Block.
  */
-export const VIDEO_BLOCK_LANGUAGE = 'video';
+export const VIDEO_BLOCK_LANGUAGE = 'embed:video';
 
 export const VIDEO_SETTING_KEYS = ['url', 'title', 'caption', 'start'] as const;
 
