@@ -4,7 +4,7 @@ Guidance for AI coding agents working on `alsbury/laravel-blog`.
 
 ## What this is
 
-A Laravel package (`Alsbury\Blog`) providing a Markdown Blog, a dashboard editor and MCP tools for Laravel 13 + Inertia React sites. It is being extracted from [alsbury.net](https://alsbury.net). The domain (models, actions, policies, Markdown) lives here; routes, MCP tools and the React editor move in over later releases.
+A Laravel package (`Alsbury\Blog`) providing a Markdown Blog, a dashboard editor and MCP tools for Laravel 13 + Inertia React sites. It is being extracted from [alsbury.net](https://alsbury.net). The domain (models, actions, policies, Markdown), routes and controllers live here; MCP tools and the React pages move in over later releases.
 
 ## Where the code lives
 
@@ -17,6 +17,8 @@ A Laravel package (`Alsbury\Blog`) providing a Markdown Blog, a dashboard editor
 ```
 config/blog.php           Package config, merged under the `blog` key
 database/factories/       Model factories (Alsbury\Blog\Database\Factories)
+routes/public.php         Public Blog routes, loaded by Blog::publicRoutes()
+routes/dashboard.php      Dashboard routes, loaded by Blog::dashboardRoutes()
 src/Blog.php              Entry points for hosts, such as Blog::userModel()
 src/BlogServiceProvider.php
 src/Actions/              SavePost, SaveTag, image processing, Revision restore
@@ -24,17 +26,18 @@ src/Authorization/        Default BlogAuthorizer
 src/Console/              blog:prune-images
 src/Contracts/            What a host implements or may replace: BlogAuthor, BlogAuthorizer, BlogVisibility, BlogMediaStore
 src/Enums/                BlogAbility, PostStatus and other Blog enums
+src/Http/                 Controllers, form requests, API resources and EnsureBlogIsVisible
 src/Media/                Default BlogMediaStore for S3-compatible disks
 src/Models/               Post, Tag, PostImage, PostRevision, PostSlugRedirect, Author
 src/Policies/             PostPolicy and TagPolicy, attached to the models with #[UsePolicy]
-src/Support/              Markdown rendering, video and gallery blocks, Post Documents, Preview Links, dates, slugs
+src/Support/              Markdown rendering, SEO, video and gallery blocks, Post Documents, Preview Links, dates, slugs
 src/Visibility/           Default BlogVisibility
 ```
 
 ## Rules
 
 - **Never import the host app.** Nothing under `src/` may use `App\...`. The site enforces this with an architecture test. Reach the host only through the contracts, config, or the container.
-- **No site-specific values.** Permission names, URL prefixes, credentials and disk names come from config, never from code.
+- **No site-specific values.** Permission names, URL prefixes, route name prefixes, credentials and disk names come from config, never from code. Build dashboard route names with `Blog::dashboardRoute()`.
 - **Public API is semver.** Contracts, config keys, route names, migrations and MCP tool names and inputs are public. Changing or removing one is a breaking change.
 - Follow Laravel conventions: constructor property promotion, explicit return and parameter types, PHPDoc over inline comments, curly braces on every control structure.
 - Format with Pint. The code must pass Larastan at level 7.

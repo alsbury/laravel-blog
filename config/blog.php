@@ -47,6 +47,32 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Routes
+    |--------------------------------------------------------------------------
+    |
+    | The name prefix of the host group that calls Blog::dashboardRoutes(),
+    | for example "admin." when the dashboard routes are named admin.posts.*.
+    |
+    */
+
+    'routes' => [
+        'dashboard_name_prefix' => '',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Author Link
+    |--------------------------------------------------------------------------
+    |
+    | A path or URL about the people who write the Blog, used as the Author's
+    | url in Post structured data. Left out when empty.
+    |
+    */
+
+    'author_url' => null,
+
+    /*
+    |--------------------------------------------------------------------------
     | Display Timezone
     |--------------------------------------------------------------------------
     |

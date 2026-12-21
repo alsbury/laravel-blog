@@ -25,6 +25,7 @@
     "require": {
         "php": "^8.3",
         "laravel/framework": "^13.0",
+        "inertiajs/inertia-laravel": "^3.0",
         "intervention/image": "^4.2",
         "league/commonmark": "^2.7",
         "sebastian/diff": "^7.0",

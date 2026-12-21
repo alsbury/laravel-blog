@@ -4,7 +4,7 @@ A Markdown Blog for Laravel and Inertia React sites, with a dashboard editor and
 
 It powers the blog on [alsbury.net](https://alsbury.net), the site of Alsbury, a software consulting firm, and is being extracted from that site so other sites can share it.
 
-> **Status: early.** The Blog's domain (Posts, Tags, images, Revisions, Author Profiles and the Markdown pipeline) lives in this package. Routes, the MCP tools and the React editor move in over the next releases. Until 1.0, minor versions may break things.
+> **Status: early.** The Blog's domain (Posts, Tags, images, Revisions, Author Profiles and the Markdown pipeline), its routes and controllers live in this package. The MCP tools and the React pages move in over the next releases; until then the host provides the Inertia pages the controllers render. Until 1.0, minor versions may break things.
 
 ## Requirements
 
@@ -66,6 +66,22 @@ Map each Blog Ability to one of your permission names. It works with [Spatie per
 ],
 ```
 
+### Routes
+
+Mount the routes where your site wants them. The dashboard routes go inside your own authenticated group, and `blog.routes.dashboard_name_prefix` must match that group's name prefix:
+
+```php
+use Alsbury\Blog\Blog;
+
+Blog::publicRoutes(prefix: 'blog'); // blog.index, blog.tag, blog.show
+
+Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(function () {
+    Blog::dashboardRoutes(); // admin.posts.*, admin.tags.*, admin.images.*
+});
+```
+
+`blog.author_url` sets the Author's link in Post structured data, for example `/about`.
+
 ### Replacing a default
 
 Bind your own implementation in one of your service providers:
@@ -78,7 +94,7 @@ $this->app->singleton(BlogVisibility::class, MySiteBlogVisibility::class);
 
 1. Contracts (0.1)
 2. Models, actions, policies and the Markdown pipeline (0.2)
-3. Public and dashboard routes, mounted where your site wants them
+3. Public and dashboard routes, mounted where your site wants them (0.3)
 4. MCP tools, as a section your MCP server includes
 5. React pages and editor, with layout slots and per-file overrides
 6. A Testbench suite that runs without a host site
