@@ -4,6 +4,24 @@
     "description": "A Markdown Blog for Laravel and Inertia React sites, with a dashboard editor and MCP tools.",
     "type": "library",
     "license": "MIT",
+    "homepage": "https://github.com/alsbury/laravel-blog",
+    "keywords": [
+        "laravel",
+        "blog",
+        "markdown",
+        "inertia",
+        "mcp"
+    ],
+    "authors": [
+        {
+            "name": "David Alsbury",
+            "homepage": "https://alsbury.net"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/alsbury/laravel-blog/issues",
+        "source": "https://github.com/alsbury/laravel-blog"
+    },
     "require": {
         "php": "^8.3",
         "laravel/framework": "^13.0"
