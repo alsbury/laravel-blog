@@ -1,6 +1,8 @@
 <?php
 
 use Alsbury\Blog\Models\Post;
+use Alsbury\Blog\Models\PostImage;
+use Alsbury\Blog\Support\ResponsiveImageRenderer;
 use Inertia\Testing\AssertableInertia;
 
 test('the Blog index lists Published Posts only', function () {
@@ -14,7 +16,26 @@ test('the Blog index lists Published Posts only', function () {
             ->component('blog::site/index')
             ->has('posts.data', 1)
             ->where('posts.data.0.slug', $published->slug)
+            ->where('posts.data.0.featuredImage', null)
             ->has('blogRoutes'));
+});
+
+test('the Blog index includes a Post featured image on listing cards', function () {
+    $image = PostImage::factory()->create();
+    $post = Post::factory()->published()->create([
+        'featured_image_id' => $image->id,
+        'featured_image_alt' => 'Family on the bridge',
+    ]);
+
+    $this->get(route('blog.index'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('blog::site/index')
+            ->where('posts.data.0.slug', $post->slug)
+            ->where('posts.data.0.featuredImage.url', $image->url($image->defaultWidth()))
+            ->where('posts.data.0.featuredImage.srcset', $image->srcset())
+            ->where('posts.data.0.featuredImage.sizes', ResponsiveImageRenderer::SIZES)
+            ->where('posts.data.0.featuredImage.alt', 'Family on the bridge'));
 });
 
 test('a Published Post is shown by its Slug', function () {

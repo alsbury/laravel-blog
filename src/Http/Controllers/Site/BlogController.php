@@ -171,7 +171,7 @@ class BlogController
 
         return Inertia::render('blog::site/index', [
             'posts' => PostExcerptResource::collection(
-                $posts->newestPublishedFirst()->with(['author.authorProfile', 'tags'])->paginate((int) config('blog.per_page'))->withQueryString()
+                $posts->newestPublishedFirst()->with(['author.authorProfile', 'tags', 'featuredImage'])->paginate((int) config('blog.per_page'))->withQueryString()
             ),
             'tags' => TagResource::collection($tags)->resolve(),
             'activeTag' => $activeTag === null ? null : (new TagResource($activeTag))->resolve(),
@@ -194,7 +194,7 @@ class BlogController
             ->whereKeyNot($post->id)
             ->whereHas('tags', fn (Builder $query) => $query->whereKey($tagIds))
             ->newestPublishedFirst()
-            ->with(['author.authorProfile', 'tags'])
+            ->with(['author.authorProfile', 'tags', 'featuredImage'])
             ->limit(self::RELATED_LIMIT)
             ->get();
 
@@ -206,7 +206,7 @@ class BlogController
             ->published()
             ->whereKeyNot([$post->id, ...$related->modelKeys()])
             ->newestPublishedFirst()
-            ->with(['author.authorProfile', 'tags'])
+            ->with(['author.authorProfile', 'tags', 'featuredImage'])
             ->limit(self::RELATED_LIMIT - $related->count())
             ->get());
     }

@@ -11,6 +11,12 @@ export type PostExcerpt = {
     publishedOn: string | null;
     readingTime: string;
     tag: TagLink | null;
+    featuredImage: {
+        url: string;
+        srcset: string;
+        sizes: string;
+        alt: string | null;
+    } | null;
 };
 
 export type AuthorProfile = {
@@ -27,12 +33,6 @@ export type PostDetail = PostExcerpt & {
     tags: TagLink[];
     html: string;
     authorProfile: AuthorProfile | null;
-    featuredImage: {
-        url: string;
-        srcset: string;
-        sizes: string;
-        alt: string | null;
-    } | null;
 };
 
 /**
