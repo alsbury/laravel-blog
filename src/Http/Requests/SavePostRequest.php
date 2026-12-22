@@ -47,7 +47,7 @@ class SavePostRequest extends FormRequest
     /**
      * The editor's fields as changes for SavePost, with the publish date in UTC.
      *
-     * @return array{title: mixed, slug: mixed, excerpt: mixed, body: mixed, meta_description: mixed, canonical_url: mixed, featured_image_id: mixed, featured_image_alt: mixed, social_image_id: mixed, social_image_alt: mixed, published_at: CarbonImmutable|null, tags?: mixed}
+     * @return array{title: mixed, slug: mixed, excerpt: mixed, body: mixed, meta_description: mixed, canonical_url: mixed, featured: mixed, featured_image_id: mixed, featured_image_alt: mixed, social_image_id: mixed, social_image_alt: mixed, published_at: CarbonImmutable|null, tags?: mixed}
      */
     public function postChanges(): array
     {
@@ -60,6 +60,7 @@ class SavePostRequest extends FormRequest
             'body' => $this->input('body'),
             'meta_description' => $this->input('meta_description'),
             'canonical_url' => $this->input('canonical_url'),
+            'featured' => $this->boolean('featured'),
             'featured_image_id' => $this->input('featured_image_id'),
             'featured_image_alt' => $this->input('featured_image_alt'),
             'social_image_id' => $this->input('social_image_id'),

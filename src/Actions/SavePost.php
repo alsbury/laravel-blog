@@ -45,7 +45,7 @@ class SavePost
      * when a snapshot field changed, a Revision are saved in one transaction.
      * The Revision is left on the Post as {@see Post::$recordedRevision}.
      *
-     * @param  array{title?: string, slug?: string|null, excerpt?: string|null, body?: string|null, meta_description?: string|null, canonical_url?: string|null, featured_image_id?: int|null, featured_image_alt?: string|null, social_image_id?: int|null, social_image_alt?: string|null, published_at?: CarbonImmutable|null, tags?: list<string>}  $changes
+     * @param  array{title?: string, slug?: string|null, excerpt?: string|null, body?: string|null, meta_description?: string|null, canonical_url?: string|null, featured?: bool|null, featured_image_id?: int|null, featured_image_alt?: string|null, social_image_id?: int|null, social_image_alt?: string|null, published_at?: CarbonImmutable|null, tags?: list<string>}  $changes
      *
      * @throws ValidationException
      */
@@ -151,6 +151,7 @@ class SavePost
             ],
             'meta_description' => ['nullable', 'string', 'max:300'],
             'canonical_url' => ['nullable', 'url:http,https', 'max:255'],
+            'featured' => ['sometimes', 'nullable', 'boolean'],
             'published_at' => [
                 'nullable',
                 function (string $attribute, mixed $value, Closure $fail): void {
@@ -281,6 +282,10 @@ class SavePost
 
         if (array_key_exists('body', $changes)) {
             $attributes['body'] = $changes['body'] ?? '';
+        }
+
+        if (array_key_exists('featured', $changes)) {
+            $attributes['featured'] = (bool) $changes['featured'];
         }
 
         foreach (self::NULLABLE_FIELDS as $field) {

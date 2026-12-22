@@ -57,6 +57,17 @@ test('Staff can save a Draft through the editor', function () {
         ->and($post->revisions()->count())->toBe(1);
 });
 
+test('Staff can mark a Post as featured through the editor', function () {
+    $user = User::factory()->staff()->create();
+
+    $response = $this->actingAs($user)->post(route('admin.posts.store'), postPayload(['featured' => true]));
+
+    $post = Post::sole();
+
+    $response->assertRedirect(route('admin.posts.edit', $post));
+    expect($post->featured)->toBeTrue();
+});
+
 test('a writer without publish permission cannot publish', function () {
     $writer = User::factory()->create(['permissions' => ['write posts']]);
 

@@ -17,7 +17,36 @@ test('the Blog index lists Published Posts only', function () {
             ->has('posts.data', 1)
             ->where('posts.data.0.slug', $published->slug)
             ->where('posts.data.0.featuredImage', null)
+            ->where('posts.data.0.featured', false)
             ->has('blogRoutes'));
+});
+
+test('the Blog index includes whether a Post is featured', function () {
+    $post = Post::factory()->published()->featured()->create();
+
+    $this->get(route('blog.index'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('blog::site/index')
+            ->where('posts.data.0.slug', $post->slug)
+            ->where('posts.data.0.featured', true));
+});
+
+test('the newest Published featured Post is the latest featured Post', function () {
+    Post::factory()->published(now()->subDays(3))->featured()->create(['title' => 'Older featured']);
+    $newest = Post::factory()->published(now()->subDay())->featured()->create(['title' => 'Newer featured']);
+    Post::factory()->published()->create(['title' => 'Not featured']);
+    Post::factory()->draft()->featured()->create(['title' => 'Draft featured']);
+    Post::factory()->scheduled(now()->addWeek())->featured()->create(['title' => 'Scheduled featured']);
+
+    expect(Post::latestFeatured()?->is($newest))->toBeTrue();
+});
+
+test('there is no latest featured Post when none is Published and featured', function () {
+    Post::factory()->published()->create();
+    Post::factory()->draft()->featured()->create();
+
+    expect(Post::latestFeatured())->toBeNull();
 });
 
 test('the Blog index includes a Post featured image on listing cards', function () {

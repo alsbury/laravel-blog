@@ -57,6 +57,7 @@ type PostForm = {
     canonical_url: string;
     published_at: string;
     tags: string[];
+    featured: boolean;
     featured_image_id: number | null;
     featured_image_alt: string;
     social_image_id: number | null;
@@ -124,6 +125,7 @@ export default function EditPost({
         canonical_url: imported?.canonical_url ?? post?.canonical_url ?? '',
         published_at: imported?.published_at ?? post?.published_at ?? '',
         tags: imported?.tags ?? post?.tags ?? [],
+        featured: post?.featured ?? false,
         featured_image_id: post?.featured_image_id ?? null,
         featured_image_alt: post?.featured_image_alt ?? '',
         social_image_id: post?.social_image_id ?? null,
@@ -520,6 +522,29 @@ export default function EditPost({
                                         )?.[1]
                                     }
                                 />
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-sm">
+                                    Featured
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <label className="flex items-center gap-2 text-sm">
+                                    <input
+                                        type="checkbox"
+                                        checked={form.data.featured}
+                                        onChange={(event) =>
+                                            form.setData(
+                                                'featured',
+                                                event.target.checked,
+                                            )
+                                        }
+                                    />
+                                    Feature this Post
+                                </label>
+                                <InputError message={form.errors.featured} />
                             </CardContent>
                         </Card>
                         <Card>

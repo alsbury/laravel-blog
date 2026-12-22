@@ -33,6 +33,7 @@ use Illuminate\Support\Facades\Cache;
  * @property string $body
  * @property string|null $meta_description
  * @property string|null $canonical_url
+ * @property bool|null $featured
  * @property int|null $featured_image_id
  * @property string|null $featured_image_alt
  * @property int|null $social_image_id
@@ -51,7 +52,7 @@ use Illuminate\Support\Facades\Cache;
  */
 #[UseFactory(PostFactory::class)]
 #[UsePolicy(PostPolicy::class)]
-#[Fillable(['title', 'slug', 'excerpt', 'body', 'meta_description', 'canonical_url', 'featured_image_id', 'featured_image_alt', 'social_image_id', 'social_image_alt', 'published_at'])]
+#[Fillable(['title', 'slug', 'excerpt', 'body', 'meta_description', 'canonical_url', 'featured', 'featured_image_id', 'featured_image_alt', 'social_image_id', 'social_image_alt', 'published_at'])]
 class Post extends Model
 {
     /** @use HasFactory<PostFactory> */
@@ -111,6 +112,7 @@ class Post extends Model
     protected function casts(): array
     {
         return [
+            'featured' => 'boolean',
             'published_at' => 'datetime',
             'content_updated_at' => 'datetime',
         ];
@@ -226,6 +228,27 @@ class Post extends Model
     protected function newestPublishedFirst(Builder $query): void
     {
         $query->orderByDesc('published_at')->orderByDesc('id');
+    }
+
+    /**
+     * @param  Builder<Post>  $query
+     */
+    #[Scope]
+    protected function featured(Builder $query): void
+    {
+        $query->where('featured', true);
+    }
+
+    /**
+     * The most recently published Post marked featured, or null when none is.
+     */
+    public static function latestFeatured(): ?self
+    {
+        return static::query()
+            ->published()
+            ->featured()
+            ->newestPublishedFirst()
+            ->first();
     }
 
     /**

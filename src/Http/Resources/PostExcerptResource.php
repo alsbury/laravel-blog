@@ -29,6 +29,7 @@ class PostExcerptResource extends JsonResource
             'publishedOn' => BlogDate::display($this->published_at),
             'readingTime' => $this->readingTimeInMinutes().' min read',
             'tag' => $this->tags->isEmpty() ? null : (new TagResource($this->tags->first()))->resolve(),
+            'featured' => (bool) $this->featured,
             'featuredImage' => $this->featuredImagePayload(),
         ];
     }

@@ -34,7 +34,13 @@ class PostFactory extends Factory
             'excerpt' => fake()->sentence(16),
             'body' => fake()->paragraphs(4, true),
             'published_at' => now()->subDays(fake()->numberBetween(1, 60)),
+            'featured' => false,
         ];
+    }
+
+    public function featured(): static
+    {
+        return $this->state(fn (): array => ['featured' => true]);
     }
 
     public function published(?DateTimeInterface $at = null): static

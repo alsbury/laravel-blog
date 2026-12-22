@@ -11,6 +11,7 @@ export type PostExcerpt = {
     publishedOn: string | null;
     readingTime: string;
     tag: TagLink | null;
+    featured: boolean;
     featuredImage: {
         url: string;
         srcset: string;
@@ -93,6 +94,7 @@ export type EditablePost = {
     body: string;
     meta_description: string | null;
     canonical_url: string | null;
+    featured: boolean;
     featured_image_id: number | null;
     featured_image_alt: string | null;
     featured_image_url: string | null;

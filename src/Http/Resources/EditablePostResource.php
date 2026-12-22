@@ -28,6 +28,7 @@ class EditablePostResource extends JsonResource
             'body' => $this->body,
             'meta_description' => $this->meta_description,
             'canonical_url' => $this->canonical_url,
+            'featured' => (bool) $this->featured,
             'featured_image_id' => $this->featured_image_id,
             'featured_image_alt' => $this->featured_image_alt,
             'featured_image_url' => $this->featuredImage?->url($this->featuredImage->defaultWidth()),
