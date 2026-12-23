@@ -16,6 +16,7 @@ A Laravel package (`Alsbury\Blog`) providing a Markdown Blog, a dashboard editor
 
 ```
 config/blog.php           Package config, merged under the `blog` key
+docs/                     Contribution philosophy and other package docs
 database/factories/       Model factories (Alsbury\Blog\Database\Factories)
 database/migrations/      Blog migrations, published to a site under these exact names
 routes/public.php         Public Blog routes, loaded by Blog::publicRoutes()
@@ -40,6 +41,7 @@ workbench/                The bare host the suite runs in: a User that implement
 ## Rules
 
 - **Never import the host app.** Nothing under `src/` may use `App\...`. The site enforces this with an architecture test. Reach the host only through the contracts, config, or the container.
+- **Stay reusable and brand-agnostic.** Do not change core behavior unless the change is a core feature every consumer should get. Site-specific look, copy, or wiring belongs in the host through overrides (published frontend, slots, config, contract bindings). No Alsbury or Rachael Alsbury Photos branding or hardcoding. See `docs/contribution-philosophy.md`.
 - **No site-specific values.** Permission names, URL prefixes, route name prefixes, credentials and disk names come from config, never from code. Build dashboard route names with `Blog::dashboardRoute()`.
 - **Public API is semver.** Contracts, config keys, route names, migrations and MCP tool names and inputs are public. Changing or removing one is a breaking change.
 - Follow Laravel conventions: constructor property promotion, explicit return and parameter types, PHPDoc over inline comments, curly braces on every control structure.
